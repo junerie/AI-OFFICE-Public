@@ -174,4 +174,4 @@ Libre ang Cloudflare Workers at KV (free tier), libre ang Gemini at Groq API (ma
 
 ---
 
-Ginawa ni **Sir Junerie** (AI Engineer), sa tulong ng AI. 🤖
+Ginawa ni **Sir Junerie** Dev,🤖
