@@ -1,0 +1,47 @@
+# Copy this file to .dev.vars for local testing with `npx wrangler dev`
+# NEVER commit .dev.vars or real API keys to GitHub!
+# Sa Cloudflare, ilagay ang mga key/token/PIN bilang type na "Secret".
+# Names only dito — walang totoong values.
+
+# Kailangan
+GEMINI_API_KEY=
+LIVE_ADMIN_PIN=
+
+# Opsyon: backup / ibang AI provider
+GROQ_API_KEY=
+ANTHROPIC_API_KEY=
+# Daily cap ng paid Claude calls (default 50; 0 = off)
+CLAUDE_DAILY_LIMIT=
+CLAUDE_MODEL=
+CLAUDE_EFFORT=
+GEMINI_MODEL=
+GEMINI_FALLBACK_MODEL=
+GEMINI_FB_API_KEY=
+GROQ_MODEL=
+GROQ_FALLBACK_MODEL=
+GROQ_SEARCH_MODEL=
+WEB_SEARCH=
+
+# Opsyon: Facebook Page / Messenger (Dex at Zara)
+FB_PAGE_TOKEN=
+FB_PAGE_ID=
+FB_APP_SECRET=
+FB_VERIFY_TOKEN=
+FB_GRAPH_VERSION=
+FB_BOT_MODE=
+FB_DAILY_AI_LIMIT=
+FB_MAX_REPLIES=
+FB_LOOKBACK_HOURS=
+FB_COMMENTS=
+FB_MESSENGER=
+PAGE_ABOUT=
+
+# Opsyon: admin, origins, limits
+ADMIN_KEY=
+ALLOWED_ORIGINS=
+# ALLOW_LOCAL_ORIGINS=true
+RATE_LIMIT_RPM=
+
+# Team trend queue (Luna/Zara -> Muse): long random secret (24+ chars).
+# Same value goes to Cloudflare Secrets and to Muse. Leave empty to keep the queue off.
+TEAM_API_KEY=

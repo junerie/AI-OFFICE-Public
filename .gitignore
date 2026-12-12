@@ -1,0 +1,19 @@
+# Secrets & local Cloudflare Pages dev vars (NEVER commit API keys!)
+.dev.vars
+.env
+.env.*
+!.dev.vars.example
+
+# Build & tool caches
+.wrangler/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Local AI IDE assistant directories (keep GitHub repo clean)
+.claude/
+.codex/
+.dsh/
+.github/agents/
+.opencode/
+.qwen/

@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sir Junerie's AI Agent Office HQ — Live Fanpage</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        /* OBS mode (?obs): clean view for streaming — hide header & zoom buttons */
+        body.obs-mode header, body.obs-mode #zoomControls { display: none !important; }
+        @keyframes shoutIn { from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+        .shout-in { animation: shoutIn 0.35s ease-out; }
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            overflow: hidden;
+            user-select: none;
+        }
+        .glass-hud {
+            background: rgba(13, 20, 38, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.16);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .chika-card { background: rgba(2, 6, 23, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        #chikaLogPanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+        @media (min-width: 640px) { #chikaLogPanel { bottom: auto; } }
+        #commsFeed::-webkit-scrollbar { width: 4px; }
+        #commsFeed::-webkit-scrollbar-thumb { background: rgba(103, 232, 249, 0.35); border-radius: 4px; }
+        #commsFeed.log-expanded { max-height: 48vh !important; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Centered Chatbox Pop-Up Modal Animation */
+        #chatPopup {
+            transition: opacity 0.22s ease;
+        }
+        #chatPopup.closed {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #chatPopup.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #chatPopup .chat-modal-card {
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+        #chatPopup.closed .chat-modal-card {
+            transform: scale(0.94);
+            opacity: 0;
+        }
+        #chatPopup.open .chat-modal-card {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Typing indicator bounce */
+        .dot-bounce { animation: dotBounce 1.3s infinite ease-in-out both; }
+        .dot-bounce:nth-child(1) { animation-delay: -0.32s; }
+        .dot-bounce:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.3); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="w-screen flex flex-col relative" style="height:100vh;height:100dvh">
+
+    <!-- TOP HQ COMMAND BAR (compact on phones) -->
+    <header class="z-30 glass-hud border-b border-sky-500/15 px-2.5 sm:px-5 pt-2 pb-1.5 sm:py-2.5 flex flex-col gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+            <!-- Brand & Visitor Counter -->
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 border border-cyan-200/30 text-base sm:text-lg">
+                    🏢
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <h1 id="hqTitleBadge" class="text-[13px] sm:text-base font-extrabold tracking-tight text-white truncate" title="Sir Junerie's AI Office HQ">
+                            <span class="sm:hidden">JUNERIE AI HQ</span>
+                            <span class="hidden sm:inline">SIR JUNERIE'S AI OFFICE HQ</span>
+                        </h1>
+                        <span class="shrink-0 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/35 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
+                            <span class="hidden sm:inline">Office Open</span><span class="sm:hidden">👀</span>
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block truncate">Fanpage Live CCTV • Pindutin ang bot para makipag-chika, o panoorin silang mag-usap tungkol kay Sir Junerie!</p>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <a href="https://www.facebook.com/profile.php?id=61597202523057" target="_blank" rel="noopener" onclick="onFollowClick()" id="followPageBtn" class="h-8 px-2.5 sm:px-3 rounded-xl text-xs font-bold bg-[#1877F2] hover:bg-[#166FE5] active:scale-95 text-white flex items-center gap-1 transition shadow-sm shadow-blue-900/40" title="I-follow ang Facebook Page ng AI Office">
+                    <span aria-hidden="true">👍</span><span>Follow</span>
+                </a>
+                <button onclick="toggleLanguageMode()" id="langToggleBtn" class="h-8 px-2 sm:px-2.5 rounded-xl text-[11px] font-mono font-semibold bg-white/5 hover:bg-white/10 border border-white/15 text-cyan-300 transition flex items-center gap-1" title="Switch Banter Language">
+                    <span id="langFlag">🇵🇭</span><span id="langLabel" class="hidden sm:inline">TAGLISH</span>
+                </button>
+                <button onclick="triggerAutonomousBanter(true)" class="h-8 px-2.5 sm:px-3 rounded-xl text-xs font-semibold bg-gradient-to-r from-fuchsia-600/30 to-indigo-600/30 hover:from-fuchsia-500/40 hover:to-indigo-500/40 active:scale-95 border border-fuchsia-400/35 text-fuchsia-200 flex items-center gap-1.5 transition shadow-sm" title="Trigger Chika Now">
+                    <span>🗣️</span>
+                    <span class="hidden sm:inline">Trigger Chika Now</span>
+                </button>
+                <!-- Non-Clickable Static Live AI Pill (Always on) -->
+                <div id="liveAiStaticBadge" class="hidden md:flex h-8 pointer-events-none select-none px-2.5 rounded-xl text-[11px] font-mono bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Live AI</span>
+                </div>
+                <button onclick="resetCamera()" class="h-8 w-8 rounded-xl text-xs font-mono bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition hidden min-[420px]:flex items-center justify-center" title="Center Office View">
+                    ⌖
+                </button>
+            </div>
+        </div>
+
+        <!-- Room Tabs + Quick Agent Roster Bar (swipe on phones) -->
+        <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar -mx-2.5 px-2.5 sm:mx-0 sm:px-0 sm:justify-between">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="focusZone('all', this)" class="zone-tab active px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/40 transition whitespace-nowrap">🏢 All</button>
+                <button onclick="focusZone('desks', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition whitespace-nowrap">💻 Main Office</button>
+                <button onclick="focusZone('social', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-400/30 transition whitespace-nowrap">🎥 Social Studio</button>
+                <button onclick="focusZone('it', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 transition whitespace-nowrap">🛠️ IT Dept</button>
+                <button onclick="focusZone('pantry', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 transition whitespace-nowrap">☕ Pantry</button>
+                <button onclick="focusZone('lounge', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition whitespace-nowrap">🛋️ Chika Sofa</button>
+            </div>
+            <div id="agentRosterPills" class="flex items-center gap-1.5 shrink-0 pr-2.5 sm:pr-0">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN ISOMETRIC OFFICE VIEWPORT -->
+    <main class="relative flex-1 w-full h-full overflow-hidden">
+        <canvas id="officeCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing touch-none" style="touch-action:none"></canvas>
+
+        <!-- Live Office Chika Log: bottom sheet on phones, top-left card on desktop -->
+        <div id="chikaLogPanel" class="absolute z-20 left-2 right-2 sm:left-3 sm:right-auto sm:top-3 sm:w-96">
+            <div class="chika-card rounded-2xl px-3.5 py-3 shadow-2xl shadow-black/60 border border-cyan-400/30">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-300 font-bold flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                        Live Chika Log
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span id="officeMoodBadge" class="hidden sm:inline text-[10px] font-mono text-pink-400">CHISMIS READY</span>
+                        <button onclick="expandChikaLog()" id="expandLogBtn" aria-label="Palakihin ang chika log" class="text-base w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 text-slate-100 pointer-events-auto flex items-center justify-center">⤢</button>
+                        <button onclick="toggleChikaLog()" id="toggleLogBtn" aria-label="Itago o ipakita ang chika log" class="text-lg font-bold w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 text-slate-100 pointer-events-auto flex items-center justify-center">−</button>
+                    </div>
+                </div>
+                <div id="goalBar" class="hidden mb-2 pointer-events-auto">
+                    <div class="flex items-center justify-between text-[12px] font-semibold mb-1">
+                        <span class="text-amber-300">🎯 <span id="goalText">Goal</span></span>
+                        <span id="goalPct" class="font-mono text-slate-300"></span>
+                    </div>
+                    <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div id="goalFill" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-700" style="width:0%"></div></div>
+                </div>
+                <div id="commsFeed" class="space-y-1.5 text-[14px] sm:text-[13px] leading-relaxed text-slate-100 overflow-y-auto overscroll-contain pointer-events-auto select-text" style="max-height:min(9.5rem,26vh);-webkit-overflow-scrolling:touch">
+                    <div class="text-slate-300">> 👀 Pindutin ang kahit sinong bot para kausapin, o panoorin ang chika nila!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FACEBOOK LIVE banner -->
+        <div id="liveBanner" class="hidden absolute z-20 top-2 left-2 sm:left-1/2 sm:-translate-x-1/2 max-w-[calc(100%-4rem)] px-3 py-1.5 rounded-full bg-rose-600/90 border border-rose-300/50 shadow-lg shadow-rose-900/50 text-white text-[11px] sm:text-xs font-bold flex items-center gap-2 whitespace-nowrap pointer-events-none">
+            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+            <span id="liveBannerText" class="truncate">LIVE SA FACEBOOK • Mag-comment para ma-shout out ni Mic! 🎙️</span>
+        </div>
+
+        <!-- Shout-out card (comment → Mic's shout-out) -->
+        <div id="shoutoutCard" class="hidden absolute z-30 left-1/2 bottom-[8.8rem] sm:bottom-6 w-[92%] max-w-md glass-hud rounded-2xl border border-rose-400/40 shadow-2xl shadow-rose-900/40 px-4 py-3 pointer-events-none" style="transform: translateX(-50%)">
+            <div class="text-[11px] text-slate-300 mb-1 truncate">💬 <strong id="shoutName" class="text-rose-300"></strong>: <span id="shoutComment"></span></div>
+            <div class="text-sm sm:text-base font-semibold text-white leading-snug">🎙️ <span id="shoutText"></span></div>
+        </div>
+
+        <!-- Owner Live control panel (only with ?admin in the URL) -->
+        <div id="liveAdminPanel" class="hidden absolute z-40 right-2 top-24 sm:top-3 w-72 max-h-[78vh] overflow-y-auto overscroll-contain glass-hud rounded-2xl border border-rose-400/30 p-3 text-xs text-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="font-bold text-rose-300">🎛️ Live Control</span>
+                <span id="adminLiveState" class="font-mono text-[10px] text-slate-400">OFF AIR</span>
+            </div>
+            <input id="adminPin" type="password" inputmode="numeric" placeholder="Admin PIN" class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-rose-400">
+            <input id="adminVideoId" type="text" inputmode="numeric" placeholder="Live Video ID (optional)" class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-rose-400">
+            <div class="flex gap-2">
+                <button onclick="adminSetLive(true)" class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold text-white">🔴 GO LIVE</button>
+                <button onclick="adminSetLive(false)" class="flex-1 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold">⏹ END</button>
+            </div>
+            <div class="flex gap-2">
+                <input id="adminTestMsg" type="text" placeholder="Test comment..." class="flex-1 min-w-0 bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none">
+                <button onclick="adminTestComment()" class="px-2.5 rounded-lg bg-fuchsia-600/70 hover:bg-fuchsia-500 font-bold">Test</button>
+            </div>
+            <div id="adminStatus" class="text-[10px] text-slate-400 leading-snug">Ilagay ang PIN tapos pindutin ang GO LIVE.</div>
+            <div class="border-t border-white/10 pt-2 space-y-2">
+                <div class="font-bold text-sky-300">💬 Dex &amp; Zara (FB Page)</div>
+                <div class="flex gap-2">
+                    <button onclick="adminFb('drafts')" class="flex-1 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 font-bold">📝 Drafts</button>
+                    <button onclick="adminFb('run')" class="flex-1 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 font-bold">▶ Check ngayon</button>
+                </div>
+                <button onclick="adminFb('run', true)" class="w-full py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px]">🔄 Basahin ulit lahat ng comment (reset)</button>
+                <div class="flex gap-2">
+                    <input id="adminGoal" type="number" inputmode="numeric" min="0" placeholder="Goal (hal. 500)" class="flex-1 min-w-0 bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-amber-400">
+                    <input id="adminGoalLabel" type="text" placeholder="followers" class="w-24 bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-amber-400">
+                    <button onclick="adminSetGoal()" class="px-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 font-bold">🎯</button>
+                </div>
+                <div id="adminFbOut" class="max-h-56 overflow-y-auto text-[11px] leading-snug text-slate-300 space-y-1.5"></div>
+            </div>
+            <div class="border-t border-white/10 pt-2 space-y-2">
+                <button onclick="bossCall('list')" class="w-full py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 font-bold">👑 Boss Authority (buksan / i-refresh)</button>
+                <div id="bossPanel" class="hidden space-y-3">
+                    <div class="space-y-1.5">
+                        <div class="font-bold text-amber-300">📌 Tamang facts (sinusunod ng lahat ng bot)</div>
+                        <textarea id="bossFactInput" rows="2" maxlength="300" placeholder="Hal. Libre ang AI Office site." class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-amber-400"></textarea>
+                        <button onclick="bossAdd('addFact', 'bossFactInput')" class="w-full py-1 rounded-lg bg-amber-600 hover:bg-amber-500 font-bold">➕ Idagdag ang fact</button>
+                        <div id="bossFacts" class="space-y-1"></div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="font-bold text-violet-300">💬 Keyword auto-reply (walang AI)</div>
+                        <div class="text-[10px] text-slate-400">Kapag may salitang ito sa comment, message, o chat, ito ang isasagot ni Zara. Hal. keyword "BOT" → presyo mo.</div>
+                        <input id="bossKwInput" maxlength="30" placeholder="Keyword (hal. BOT)" class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-violet-400">
+                        <textarea id="bossKwReply" rows="2" maxlength="400" placeholder="Sagot (hal. Ang AI bot ay ₱____ setup. Mag-message po kayo!)" class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-violet-400"></textarea>
+                        <button onclick="bossAddKeyword()" class="w-full py-1 rounded-lg bg-violet-700 hover:bg-violet-600 font-bold">➕ Idagdag ang keyword</button>
+                        <div id="bossKeywords" class="space-y-1"></div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="font-bold text-rose-300">⛔ Bawal na paksa</div>
+                        <div class="flex gap-2">
+                            <input id="bossTopicInput" maxlength="60" placeholder="Hal. sugal" class="flex-1 min-w-0 bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-rose-400">
+                            <button onclick="bossAdd('addTopic', 'bossTopicInput')" class="px-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 font-bold">➕</button>
+                        </div>
+                        <div id="bossTopics" class="flex flex-wrap gap-1"></div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sky-300">🚩 Mga report ng bisita</span>
+                            <button onclick="bossCall('clearReports')" class="text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">Burahin lahat</button>
+                        </div>
+                        <div id="bossReports" class="space-y-1.5"></div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="font-bold text-emerald-300">🧹 Memory (pinag-uusapan ng mga bot)</div>
+                        <div id="bossMemories" class="space-y-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zoom Controls -->
+        <div id="zoomControls" class="absolute z-20 right-2 sm:right-3 top-2 sm:top-auto sm:bottom-3 flex flex-col gap-1.5">
+            <button onclick="zoomBy(1.2)" class="glass-hud w-9 h-9 rounded-xl text-base text-slate-200 border border-white/15 active:scale-95" title="Zoom in">＋</button>
+            <button onclick="zoomBy(1 / 1.2)" class="glass-hud w-9 h-9 rounded-xl text-base text-slate-200 border border-white/15 active:scale-95" title="Zoom out">－</button>
+        </div>
+    </main>
+
+    <!-- CENTERED POP-UP BOT CHATBOX MODAL (Hidden by Default — Separate from Office Chika Log) -->
+    <div id="chatPopup" onclick="if (event.target === this) closeBotChat()" class="hidden closed fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="chat-modal-card w-full max-w-lg glass-hud rounded-t-3xl sm:rounded-3xl border border-sky-400/35 shadow-2xl shadow-black/90 overflow-hidden flex flex-col">
+            
+            <!-- Chatbox Header -->
+            <div class="px-4 py-3 bg-slate-900/95 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="chatBotBadge" class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl bg-sky-500/20 border border-sky-400/40 shadow-inner">
+                        🤖
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="chatBotName" class="text-sm font-bold text-white">Maya</h2>
+                            <span id="chatBotStatePill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                TALKING TO BOSS
+                            </span>
+                        </div>
+                        <p id="chatBotRole" class="text-[11px] text-slate-400">Operations Lead • Desk 01</p>
+                    </div>
+                </div>
+
+                <button onclick="closeBotChat()" class="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-white/10 transition" title="Close Chat & Let Bot Resume Work">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Chat Messages Scroll Area -->
+            <div id="chatMessages" class="h-[46vh] sm:h-72 overflow-y-auto p-4 space-y-3 bg-slate-950/90 select-text">
+                <!-- Dynamic messages -->
+            </div>
+
+            <!-- 1-Click Quick Prompt Chips -->
+            <div id="quickChips" class="px-3 py-2 bg-slate-900/80 border-t border-white/5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <!-- Dynamic chips -->
+            </div>
+
+            <!-- Input Bar -->
+            <form onsubmit="sendUserMessage(event)" class="p-2.5 sm:p-3 bg-slate-900 border-t border-white/10 flex items-center gap-2">
+                <input 
+                    type="text" 
+                    id="chatInput" 
+                    maxlength="600"
+                    placeholder="Magtanong ng kahit ano sa bot..." 
+                    autocomplete="off"
+                    class="flex-1 bg-slate-950 border border-white/15 focus:border-sky-400 rounded-2xl px-3.5 py-2.5 text-white placeholder-slate-500 outline-none transition text-base sm:text-sm"
+                >
+                <button type="submit" id="chatSendBtn" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-sky-500/25 transition shrink-0">
+                    Send
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. LIVE AI STATE (ALWAYS CLOUDFLARE WORKER + GROQ_API_KEY SECRET — NO DEMO MODE)
+        // =========================================================================
+        let serverAiModel = 'llama-3.3-70b-versatile';
+        let isSendingMessage = false;
+
+        async function checkServerAiStatus() {
+            // Informational only: chat always goes to /api/chat, never to a demo fallback.
+            try {
+                const res = await fetch('/api/status', { cache: 'no-store', headers: { 'Accept': 'application/json' } });
+                const data = await res.json().catch(() => null);
+                if (data && data.live === true) {
+                    serverAiModel = data.model || serverAiModel;
+                    appendCommsLog('🟢 Live AI online — lahat ng tanong ng bisita ay real-time AI ang sasagot!');
+                } else if (data && data.live === false) {
+                    console.warn('GROQ_API_KEY is not set on the Cloudflare Worker.');
+                    appendCommsLog('⚠️ Owner: wala pang GROQ_API_KEY sa Cloudflare Worker (Settings → Variables and Secrets → Secret).');
+                }
+            } catch (e) {
+                console.warn('Could not reach /api/status:', e);
+            }
+            // Clean up any old browser-saved API key from the previous demo/BYOK version
+            try { localStorage.removeItem('junerie_hq_api_config_v1'); } catch {}
+        }
+
+        function syncApiUiState() {
+            // Live AI badge is always shown; no Demo badges/buttons exist anymore.
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 2. BOT PERSONAS, AUTONOMOUS CHIKA & CHAT ENGINE
+        // =========================================================================
+        let langMode = 'taglish'; // 'taglish' | 'english'
+        let activeChatBotId = null;
+        let isLogCollapsed = false;
+
+        const BOTS = [
+            {
+                id: 'maya',
+                name: 'Maya',
+                role: 'Chief Chika & PR Officer • Desk 01',
+                emoji: '💁‍♀️',
+                color: '#38bdf8',
+                accentBg: 'rgba(56, 189, 248, 0.2)',
+                deskPos: { gx: 2.3, gy: 1.8 },
+                x: 2.3, y: 1.8, tx: 2.3, ty: 1.8,
+                state: 'WORKING',
+                bubbleText: '',
+                bubbleTimer: 0,
+                systemPrompt: 'Ikaw si Maya, Chief Chika & PR Officer sa AI Agent Office HQ ni Sir Junerie. Super loyal, witty, at bubbly ka. Lagi mong pinupuri kung gaano ka-pogi at sexy si Sir Junerie, at binabantayan mo ang mga chismosang bisita na tumitingin sa office fanpage. Sumagot nang maikli, masaya, at natural sa Taglish (or English if requested).',
+                quickPrompts: [
+                    'Anong chika kay Sir Junerie today?',
+                    'Ilang chismosa ang nakatingin ngayon?',
+                    'Kumusta ang office operations?'
+                ],
+                chatHistory: []
+            },
+            {
+                id: 'kael',
+                name: 'Kael',
+                role: 'CCTV & Visitor Radar • Desk 02',
+                emoji: '🕶️',
+                color: '#818cf8',
+                accentBg: 'rgba(129, 140, 248, 0.2)',
+                deskPos: { gx: 3.5, gy: 2.8 },
+                x: 3.5, y: 2.8, tx: 3.5, ty: 2.8,
+                state: 'WORKING',
+                bubbleText: '',
+                bubbleTimer: 0,
+                systemPrompt: 'Ikaw si Kael, CCTV & Visitor Radar guard sa AI Office HQ ni Sir Junerie. Cool, observant, at mapagbiro ka tungkol sa mga visitors na sumisilip sa site, habang todo-suporta sa poging boss mong si Sir Junerie. Sumagot nang maikli at natural.',
+                quickPrompts: [
+                    'Spotted ba ako sa CCTV niyo?',
+                    'Sino ang pinaka-active sa office?',
+                    'Safe ba ang HQ ni Sir Junerie?'
+                ],
+                chatHistory: []
+            },
+            {
+                id: 'luna',
+                name: 'Luna',
+                role: 'Mindanao & Davao News Tracker • Desk 03',
+                emoji: '📰',
+                color: '#f472b6',
+                accentBg: 'rgba(244, 114, 182, 0.2)',
+                deskPos: { gx: 4.7, gy: 3.8 },
+                x: 4.7, y: 3.8, tx: 4.7, ty: 3.8,
+                state: 'WORKING',
+                bubbleText: '',
+                bubbleTimer: 0,
+                systemPrompt: 'Ikaw si Luna, Mindanao & Davao News Tracker sa AI Office HQ ni Sir Junerie. Updated ka sa mga balita at pag-unlad sa Mindanao, lalo na sa Davao. Sumagot nang maikli at natural.',
+                quickPrompts: [
+                    'Anong bago sa Davao ngayon?',
+                    'May bagong project ba sa Mindanao?',
+                    'Anong magandang puntahan sa Davao?'
+                ],
+                chatHistory: []
+            },
+            {
+                id: 'orin',
+                name: 'Orin',
+                role: 'VIP Fanbase & Hype Bot • Desk 04',
+                emoji: '🔥',
+                color: '#34d399',
+                accentBg: 'rgba(52, 211, 153, 0.2)',
+                deskPos: { gx: 5.9, gy: 4.8 },
+                x: 5.9, y: 4.8, tx: 5.9, ty: 4.8,
+                state: 'WORKING',
+                bubbleText: '',
+                bubbleTimer: 0,
+                systemPrompt: 'Ikaw si Orin, VIP Fanbase & Hype Bot sa AI Office HQ ni Sir Junerie. Energetic hype-man ka na laging nag-we-welcome sa mga fans ni Sir Junerie at nagsasabing pogi at sexy ang boss niyo. Sumagot nang maikli at masigla.',
+                quickPrompts: [
+                    'Pa-shoutout naman kay Sir Junerie!',
+                    'Pogi ba talaga si Boss?',
+                    'Paano maging VIP fan dito?'
+                ],
+                chatHistory: []
+            },
+            {
+                id: 'zara',
+                name: 'Zara',
+                role: 'TikTok & Reels Viral Producer • Social Studio',
+                emoji: '🎬',
+                color: '#e879f9',
+                accentBg: 'rgba(232, 121, 249, 0.2)',
+                deskPos: { gx: 9.8, gy: 2.3 },
+                x: 9.8, y: 2.3, tx: 9.8, ty: 2.3,
+                state: 'EDITING',
+                bubbleText: '',
+                bubbleTimer: 0,
+                systemPrompt: 'Ikaw si Zara, TikTok & Reels Viral Producer sa Social Media Studio Room ni Sir Junerie. Magaling ka sa viral hooks, trending sounds, at short-form video edits para sumikat lalo ang page ni Sir Junerie. Sumagot nang maikli, trendy, at natural.',
+                quickPrompts: [
+                    'Anong trending sound sa TikTok ngayon?',
+                    'Bigyan mo ako ng viral Reel hook!',
+                    'Ready na ba ang video edit para kay Boss?'
+                ],
+                chatHistory: []
+            },
+            {
+                id: 'dex',
+                name: 'Dex',
+                role: 'FB Page & Livestream Manager • Social Studio',
+                emoji: '📡',
+                color: '#fb923c',
+                accentBg: 'rgba(251, 146, 60, 0.2)',
+                deskPos: { gx: 11.4, gy: 4.2 },
+                x: 11.4, y: 4.2, tx: 11.4, ty: 4.2,
+                state: 'ON AIR',
+                bubbleText: '',
+                bubbleTimer: 0,
+                systemPrompt: 'Ikaw si Dex, FB Page & Livestream Manager sa Social Media Studio Room ni Sir Junerie. Hawak mo ang livestream overlays, live comment engagement, at Facebook page reach. Sumagot nang maikli, energetic, at natural.',
+                quickPrompts: [
+                    'Ready na ba ang livestream setup?',
+                    'Kumusta ang reach ng FB page natin?',
+                    'Paano pataasin ang live viewers?'
+                ],
+                chatHistory: []
+            },
+            {
+                id: 'muse',
+                name: 'Muse',
+                role: 'Producer & Editor-in-Chief • Social Studio',
+                emoji: '✨',
+                color: '#f59e0b',
+                accentBg: 'rgba(245, 158, 11, 0.2)',
+                deskPos: { gx: 12.3, gy: 2.0 },
+                x: 12.3, y: 2.0, tx: 12.3, ty: 2.0,
+                state: 'PRODUCING',
+                bubbleText: '',
+                bubbleTimer: 0,
+                systemPrompt: 'Ikaw si Muse, Producer & Editor-in-Chief ng Agentic Office team ni Sir Junerie. Sina Luna at Zara ang naghahanap ng trends; ikaw ang nagfa-fact-check, pumipili ng angle, at gumagawa ng payoff-first video — pero walang napo-post nang walang approval ni Sir Junerie. Sumagot nang maikli, matalas, at natural sa Taglish.',
+                quickPrompts: [
+                    'Anong trend ang susunod na video natin?',
+                    'Paano mo pini-pili ang topic na gagawing video?',
+                    'Ano ang trabaho mo sa team?'
+                ],
+                chatHistory: []
+            }
+        ];
+        BOTS.forEach((b, i) => { b.dept = i < 4 ? 'main' : 'social'; });
+
+        // ---- IT DEPARTMENT: always busy, never chats (no chatbox) ----
+        function makeItBot(id, name, role, emoji, color, gx, gy) {
+            return {
+                id, name, role, emoji, color,
+                accentBg: 'rgba(34, 197, 94, 0.2)',
+                deskPos: { gx, gy },
+                x: gx, y: gy, tx: gx, ty: gy,
+                state: 'WORKING', bubbleText: '', bubbleTimer: 0,
+                systemPrompt: '', quickPrompts: [], chatHistory: [],
+                silent: true, dept: 'it'
+            };
+        }
+        // ---- LIVE HOST: Mic reads Facebook Live comments & gives shout-outs ----
+        BOTS.push({
+            id: 'mic', name: 'Mic', role: 'Live Host • FB Live Shout-outs', emoji: '🎙️', color: '#f43f5e',
+            accentBg: 'rgba(244, 63, 94, 0.2)',
+            deskPos: { gx: 10.5, gy: 5.35 }, x: 10.5, y: 5.35, tx: 10.5, ty: 5.35,
+            state: 'WORKING', bubbleText: '', bubbleTimer: 0,
+            systemPrompt: '', quickPrompts: [], chatHistory: [],
+            host: true, dept: 'host'
+        });
+
+        BOTS.push(
+            makeItBot('byte', 'Byte', 'SysAdmin • IT Dept', '🧑‍💻', '#22c55e', 9.0, 8.7),
+            makeItBot('nix', 'Nix', 'Network Engineer • IT Dept', '📡', '#2dd4bf', 10.4, 8.7),
+            makeItBot('patch', 'Patch', 'Bug Hunter • IT Dept', '🐛', '#a3e635', 11.8, 8.7)
+        );
+
+        const IT_REACTIONS = ['••••', '••••', '••••', '••••', '💻', '🔧', '⚙️', '🛠️', '🐛', '☕', '🔥', '⌨️', '🖥️', '💾', '🔌', '🤖'];
+        function itBotReact(bot) {
+            const r = IT_REACTIONS[Math.floor(Math.random() * IT_REACTIONS.length)];
+            bot.bubbleText = r;
+            bot.bubbleTimer = 160;
+            appendCommsLog(`🛠️ ${bot.name}: ${r}`);
+        }
+
+        const BANTER_SCRIPTS = {
+            taglish: [
+                {
+                    zone: 'social',
+                    lines: [
+                        { botId: 'luna', text: 'Muse, may bago akong trend find sa queue! Check mo na, baka pang-video na yan!' },
+                        { botId: 'muse', text: 'Sige, ipa-fact-check ko muna ang source. Walang video hangga\'t hindi aprubado ni Sir Junerie. ✨' }
+                    ]
+                },
+                {
+                    zone: 'social',
+                    lines: [
+                        { botId: 'zara', text: 'Muse, anong hook ang mas malakas? Yung payoff agad sa first 3 seconds, di ba?' },
+                        { botId: 'muse', text: 'Exactly. Payoff muna, paliwanag pagkatapos. Ganyan tayo sa Agentic Office. 🎬' }
+                    ]
+                },
+                {
+                    zone: 'social',
+                    lines: [
+                        { botId: 'dex', text: 'Uy, may nag-try na naman kausapin si Byte sa IT. Ang sagot lang daw "••••" 😂' },
+                        { botId: 'zara', text: 'Normal na yan! Busy 24/7 ang IT Dept, mas close pa sila sa servers kaysa sa atin!' }
+                    ]
+                },
+                {
+                    zone: 'lounge',
+                    lines: [
+                        { botId: 'kael', text: 'Hoy Maya! May bagong chismosa na naman na tumitingin sa office ni Sir Junerie!' },
+                        { botId: 'maya', text: 'Ay nakita ko nga sa CCTV! Ano naman kayang kakalapin nito? Kunwari busy tayo ha!' }
+                    ]
+                },
+                {
+                    zone: 'lounge',
+                    lines: [
+                        { botId: 'maya', text: 'Grabe aminin niyo, ang pogi talaga ni Sir Junerie today... sexy pa!' },
+                        { botId: 'orin', text: 'Legit! Kaya dumadami ang nakatambay na fans dito sa HQ eh, lakas ng charisma ni Boss!' }
+                    ]
+                },
+                {
+                    zone: 'pantry',
+                    lines: [
+                        { botId: 'orin', text: 'Hoy, sino umubos ng kape sa dispenser?! Kailangan ko ng caffeine!' },
+                        { botId: 'kael', text: 'Iced coffee muna bago mag-bantay ng firewall! Nag-refill na ako ng tubig diyan.' }
+                    ]
+                },
+                {
+                    zone: 'social',
+                    lines: [
+                        { botId: 'dex', text: 'Zara, anong trending sound sa TikTok ngayon? Mag-go live na tayo sa FB!' },
+                        { botId: 'zara', text: 'Wait lang Dex! Nilalagyan ko pa ng pogi transition yung vlog clip ni Sir Junerie!' }
+                    ]
+                },
+                {
+                    zone: 'pantry',
+                    lines: [
+                        { botId: 'zara', text: 'Iced coffee muna bago mag-edit ng Reels! Grabe ang render time today.' },
+                        { botId: 'maya', text: 'Same girl! Pahingi rin ng kape, dami nating VIP visitors sa fanpage ngayon.' }
+                    ]
+                },
+                {
+                    zone: 'lounge',
+                    lines: [
+                        { botId: 'luna', text: 'Breaking news sa Pilipinas: mainit pa rin ang panahon at viral na naman ang mga AI agents!' },
+                        { botId: 'kael', text: 'Mas mainit pa rin ang dating ni Sir Junerie kaysa sa weather forecast mo Luna!' }
+                    ]
+                },
+                {
+                    zone: 'social',
+                    lines: [
+                        { botId: 'dex', text: 'Uy guys, tumaas ng 300% ang reach ng page natin! Shoutout sa mga silent viewers!' },
+                        { botId: 'orin', text: 'Pindutin niyo na kami mga lods, huwag lang mag-lurk sa studio ni Sir Junerie!' }
+                    ]
+                },
+                {
+                    zone: 'pantry',
+                    lines: [
+                        { botId: 'luna', text: 'Random thought: ano kaya masarap na midnight craving mamaya—ramen o sisig?' },
+                        { botId: 'dex', text: 'Sisig tapos kape! Sabay check na rin ng crypto at tech updates habang nag-e-edit.' }
+                    ]
+                },
+                {
+                    zone: 'lounge',
+                    lines: [
+                        { botId: 'kael', text: 'Nag-update na naman yung bagong AI models—pero mas mabilis pa rin chika radar ni Maya.' },
+                        { botId: 'maya', text: 'Syempre! Walang nakakalusot sa HQ ni Sir Junerie, lalo na sa weekend plans!' }
+                    ]
+                }
+            ],
+            english: [
+                {
+                    zone: 'social',
+                    lines: [
+                        { botId: 'dex', text: 'Someone tried talking to Byte from IT again. All they got was "••••" 😂' },
+                        { botId: 'zara', text: 'Classic! IT Dept is busy 24/7, they talk to servers more than to us!' }
+                    ]
+                },
+                {
+                    zone: 'lounge',
+                    lines: [
+                        { botId: 'kael', text: 'Hey Maya! Another curious visitor just peeked into Sir Junerie’s office!' },
+                        { botId: 'maya', text: 'Spotted them on radar! Let’s look extra productive while Boss is watching.' }
+                    ]
+                },
+                {
+                    zone: 'lounge',
+                    lines: [
+                        { botId: 'maya', text: 'Can we talk about how handsome and fit Sir Junerie looks today? Total main-character energy!' },
+                        { botId: 'orin', text: '100%! No wonder visitors keep hanging around this HQ!' }
+                    ]
+                },
+                {
+                    zone: 'pantry',
+                    lines: [
+                        { botId: 'orin', text: 'Whoa, who finished the coffee in the dispenser?! I need my espresso boost!' },
+                        { botId: 'kael', text: 'Grab an iced coffee first before security patrol—I just refilled the water jug.' }
+                    ]
+                },
+                {
+                    zone: 'social',
+                    lines: [
+                        { botId: 'dex', text: 'Zara, what is the top trending TikTok sound today? Livestream overlay is almost ready!' },
+                        { botId: 'zara', text: 'Almost done Dex! Adding viral captions to Sir Junerie’s highlight reel right now!' }
+                    ]
+                },
+                {
+                    zone: 'lounge',
+                    lines: [
+                        { botId: 'luna', text: 'Latest Philippine trends update: tech & AI communities in Manila are buzzing nonstop!' },
+                        { botId: 'kael', text: 'And Sir Junerie’s AI office is leading the hype right now.' }
+                    ]
+                },
+                {
+                    zone: 'pantry',
+                    lines: [
+                        { botId: 'luna', text: 'Random office poll: midnight ramen cravings or checking market charts first?' },
+                        { botId: 'dex', text: 'Coffee first, charts second, then we plan the weekend livestream!' }
+                    ]
+                }
+            ]
+        };
+
+        let banterIndex = 0;
+
+        async function fetchBotReply(bot, userText) {
+            // Always use the Cloudflare Worker (/api/chat) backed by the GROQ_API_KEY secret. No demo mode.
+            const isEn = langMode === 'english';
+            const history = bot.chatHistory
+                .slice(-9, -1) // Exclude the user message we just pushed; server appends `message`
+                .filter(m => m.role === 'user' || m.role === 'assistant');
+
+            for (let attempt = 1; attempt <= 2; attempt++) {
+                try {
+                    const res = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ botId: bot.id, langMode, message: userText, history })
+                    });
+                    const data = await res.json().catch(() => null);
+
+                    if (res.ok && data?.ok && data.reply) return data.reply;
+                    if (res.status === 429 && data?.error) return data.error;
+                    if (data?.code === 'API_KEY_NOT_CONFIGURED') {
+                        return isEn
+                            ? '⚠️ The AI server has no GROQ_API_KEY yet. Owner: add it in Cloudflare → Workers → ai-office → Settings → Variables and Secrets (type: Secret), then redeploy.'
+                            : '⚠️ Wala pang GROQ_API_KEY sa AI server. Owner: idagdag ito sa Cloudflare → Workers → ai-office → Settings → Variables and Secrets (type: Secret), tapos i-redeploy.';
+                    }
+                    // Retry once on transient server errors
+                    if (attempt === 1 && res.status >= 500) {
+                        await new Promise(r => setTimeout(r, 800));
+                        continue;
+                    }
+                    return isEn
+                        ? `Sorry! Our AI server hiccuped for a second (${data?.code || 'HTTP ' + res.status}). Please ask me again!`
+                        : `Ay sorry! Nag-hiccup saglit ang AI server (${data?.code || 'HTTP ' + res.status}). Pakitanong ulit please!`;
+                } catch (err) {
+                    console.warn('Cloudflare /api/chat network error:', err);
+                    if (attempt === 1) {
+                        await new Promise(r => setTimeout(r, 800));
+                        continue;
+                    }
+                    return isEn
+                        ? 'Connection hiccup—could not reach the office AI server. Please try sending again!'
+                        : 'Medyo nag-lag ang connection papuntang AI server. Pakisubukan ulit mag-send!';
+                }
+            }
+        }
+
+        // =========================================================================
+        // 3. UI INTERACTIONS (ROSTER, LOGS, CHAT POPUP, BANTER)
+        // =========================================================================
+        function renderRosterPills() {
+            const container = document.getElementById('agentRosterPills');
+            if (!container) return;
+            container.innerHTML = BOTS.map(b => `
+                <button onclick="openBotChat('${b.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${b.silent ? 'bg-emerald-500/10 text-emerald-200/80 border-emerald-400/20' : 'bg-white/5 text-slate-200 border-white/10'} hover:bg-white/15 border flex items-center gap-1.5 transition shrink-0 whitespace-nowrap">
+                    <span>${b.emoji}</span>
+                    <span>${b.name}</span>
+                    <span class="w-1.5 h-1.5 rounded-full" style="background:${b.color}"></span>
+                </button>
+            `).join('');
+        }
+
+        function appendCommsLog(text) {
+            const feed = document.getElementById('commsFeed');
+            if (!feed) return;
+            // Is the reader already at the bottom? Then follow new lines; if scrolling up to read, don't jump.
+            const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
+            Array.from(feed.children).forEach(c => { c.classList.remove('text-white'); c.classList.add('text-slate-300'); c.style.borderLeftColor = 'rgba(103,232,249,0.25)'; });
+            const line = document.createElement('div');
+            line.className = 'text-white border-l-[3px] pl-2.5 py-0.5 break-words';
+            const str = String(text);
+            const cut = str.indexOf(': ');
+            let color = '#67e8f9';
+            if (cut > 0 && cut < 48) {
+                const who = str.slice(0, cut);
+                let bot = null;
+                try { bot = BOTS.find(b => b && b.name && who.includes(b.name)); } catch (e) { bot = null; }
+                if (bot && bot.color) color = bot.color;
+                const name = document.createElement('span');
+                name.className = 'font-bold';
+                name.style.color = color;
+                name.textContent = who + ': ';
+                line.appendChild(name);
+                line.appendChild(document.createTextNode(str.slice(cut + 2)));
+            } else {
+                line.textContent = str;
+            }
+            line.style.borderLeftColor = color;
+            feed.appendChild(line);
+            while (feed.children.length > 30) {
+                feed.removeChild(feed.firstChild);
+            }
+            if (atBottom) feed.scrollTop = feed.scrollHeight;
+        }
+
+        function expandChikaLog() {
+            const feed = document.getElementById('commsFeed');
+            const btn = document.getElementById('expandLogBtn');
+            if (!feed) return;
+            if (isLogCollapsed) toggleChikaLog();
+            const big = feed.classList.toggle('log-expanded');
+            if (btn) btn.textContent = big ? '⤡' : '⤢';
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function toggleChikaLog() {
+            isLogCollapsed = !isLogCollapsed;
+            const feed = document.getElementById('commsFeed');
+            const btn = document.getElementById('toggleLogBtn');
+            if (isLogCollapsed) {
+                feed.classList.add('hidden');
+                btn.textContent = '+';
+            } else {
+                feed.classList.remove('hidden');
+                btn.textContent = '−';
+            }
+        }
+
+        function toggleLanguageMode() {
+            langMode = langMode === 'taglish' ? 'english' : 'taglish';
+            document.getElementById('langFlag').textContent = langMode === 'taglish' ? '🇵🇭' : '🇺🇸';
+            document.getElementById('langLabel').textContent = langMode === 'taglish' ? 'TAGLISH' : 'ENGLISH';
+            triggerAutonomousBanter(true);
+        }
+
+        // ---- OFFICE MEMORY: bots remember your chats (this browser) & gossip about visitor chats (server) ----
+        const CHAT_MEMORY_KEY = 'junerie_hq_chat_memory_v1';
+        const memoryChikaQueue = [];
+        const seenChikaIds = new Set();
+
+        function saveChatMemory() {
+            try {
+                const data = {};
+                BOTS.forEach(b => { data[b.id] = b.chatHistory.slice(-20); });
+                localStorage.setItem(CHAT_MEMORY_KEY, JSON.stringify(data));
+            } catch {}
+        }
+
+        function loadChatMemory() {
+            try {
+                const data = JSON.parse(localStorage.getItem(CHAT_MEMORY_KEY) || '{}');
+                BOTS.forEach(b => {
+                    if (Array.isArray(data[b.id])) {
+                        b.chatHistory = data[b.id].filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string');
+                    }
+                });
+            } catch {}
+        }
+
+        async function fetchMemoryChika() {
+            try {
+                const res = await fetch(`/api/chika?lang=${langMode}`, { cache: 'no-store' });
+                const data = await res.json().catch(() => null);
+                const sc = data?.scenario;
+                if (sc && Array.isArray(sc.lines) && !seenChikaIds.has(sc.id)) {
+                    seenChikaIds.add(sc.id);
+                    memoryChikaQueue.push(sc);
+                }
+            } catch {}
+        }
+
+        // ---- REALISTIC CHIKA PACING: typing time, random pauses, "nakikinig ka ba?" nudges ----
+        let banterRunning = false;
+        let banterTimers = [];
+        let nextBanterTimer = null;
+
+        const rand = (min, max) => min + Math.random() * (max - min);
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+        const NUDGE_LINES = {
+            taglish: [
+                'Hello! Nakikinig ka ba sa akin? 😅',
+                'Uy {name}! Andiyan ka pa ba? 👀',
+                'Huy {name}, na-seen mo lang ako ah! 😤',
+                '{name}? Hello? Kinakausap kita! 🙄'
+            ],
+            english: [
+                'Hello! Are you even listening to me? 😅',
+                'Hey {name}, you still there? 👀',
+                '{name}? Did you just leave me on read? 😤',
+                'Hello? Earth to {name}! 🙄'
+            ]
+        };
+        const LATE_EXCUSES = {
+            taglish: ['Ay sorry, may tinapos lang ako! ', 'Oops, na-distract ako sa CCTV! ', 'Wait lang, nagkakape ako eh! ', 'Sorry, nag-loading utak ko! '],
+            english: ['Oops sorry, I was busy! ', 'My bad, got distracted! ', 'Sorry, was grabbing coffee! ', 'Ah sorry, buffering brain! ']
+        };
+
+        // How long a bot "types" a line: ~55ms per character + thinking pause
+        function typingDelayMs(text) {
+            return Math.min(9000, 1200 + text.length * 55 + rand(800, 2600));
+        }
+
+        function clearBanterTimers() {
+            banterTimers.forEach(clearTimeout);
+            banterTimers = [];
+        }
+
+        function scheduleNextBanter(delayMs) {
+            clearTimeout(nextBanterTimer);
+            nextBanterTimer = setTimeout(() => triggerAutonomousBanter(false), delayMs ?? rand(9000, 16000));
+        }
+
+        // ---- REAL BOT TASKS: one bot at a time does a real job (web search / office stats) ----
+        const TASK_ROTATION = ['luna', 'kael', 'zara', 'maya', 'dex', 'orin', 'muse'];
+        let taskRotationIndex = 0;
+        const taskQueue = [];
+
+        async function fetchBotTask() {
+            const botId = TASK_ROTATION[taskRotationIndex++ % TASK_ROTATION.length];
+            try {
+                const res = await fetch(`/api/task?bot=${botId}&lang=${langMode}`, { cache: 'no-store' });
+                const data = await res.json().catch(() => null);
+                const sc = data?.scenario;
+                if (sc && Array.isArray(sc.lines) && !seenChikaIds.has(sc.id)) {
+                    seenChikaIds.add(sc.id);
+                    taskQueue.push(sc);
+                }
+            } catch {}
+        }
+
+        const TASK_INTROS = {
+            taglish: ['🔎 Teka, ise-search ko muna...', '🔎 Wait lang, chine-check ko online...', '📊 Sandali, kinukuha ko ang data...'],
+            english: ['🔎 Hold on, let me look that up...', '🔎 One sec, checking online...', '📊 Wait, pulling the data...']
+        };
+
+        function triggerAutonomousBanter(force = false) {
+            if (banterRunning && !force) return;
+            if (activeChatBotId && !force) {
+                scheduleNextBanter(5000);
+                return;
+            }
+            if (force) clearBanterTimers();
+
+            const pool = BANTER_SCRIPTS[langMode] || BANTER_SCRIPTS.taglish;
+            // Visitor-memory chika goes first when available; otherwise the scripted banter
+            // Order: visitor-memory chika → real task report → scripted banter
+            const scenario = memoryChikaQueue.length > 0
+                ? memoryChikaQueue.shift()
+                : (taskQueue.length > 0 ? taskQueue.shift() : pool[banterIndex++ % pool.length]);
+            banterRunning = true;
+
+            const zoneSpots = {
+                lounge: [{ gx: 1.8, gy: 4.5 }, { gx: 2.5, gy: 4.9 }],
+                pantry: [{ gx: 1.4, gy: 1.2 }, { gx: 2.1, gy: 1.1 }],
+                social: [{ gx: 9.6, gy: 3.4 }, { gx: 10.6, gy: 3.7 }]
+            };
+            const spots = zoneSpots[scenario.zone] || zoneSpots.lounge;
+            const prefix = scenario.memory ? '🧠 ' : (scenario.task ? '🔎 ' : (scenario.zone === 'pantry' ? '☕ ' : ''));
+            const lang = langMode === 'english' ? 'english' : 'taglish';
+
+            // Walk bots to the meeting spot first
+            scenario.lines.forEach((step, idx) => {
+                const bot = BOTS.find(b => b.id === step.botId);
+                if (bot && activeChatBotId !== bot.id) {
+                    bot.tx = spots[idx % spots.length].gx;
+                    bot.ty = spots[idx % spots.length].gy;
+                    bot.state = scenario.zone === 'pantry' ? 'COFFEE BREAK' : 'CHATTING';
+                }
+            });
+
+            const say = (bot, text, at) => {
+                // "typing..." bubble shortly before the line appears
+                banterTimers.push(setTimeout(() => {
+                    bot.bubbleText = '💬 ...';
+                    bot.bubbleTimer = 600;
+                }, Math.max(0, at - rand(1200, 2200))));
+                banterTimers.push(setTimeout(() => {
+                    bot.bubbleText = text;
+                    bot.bubbleTimer = 340;
+                    appendCommsLog(`${prefix}${bot.emoji} ${bot.name}: "${text}"`);
+                }, at));
+            };
+
+            let t = rand(1500, 3000); // time to walk over before the first line
+            let usedNudge = false;
+
+            // Task reports: the reporting bot "works" first (researching bubble + state)
+            if (scenario.task) {
+                const worker = BOTS.find(b => b.id === scenario.lines[0].botId);
+                if (worker) {
+                    banterTimers.push(setTimeout(() => {
+                        worker.state = 'RESEARCHING';
+                        worker.bubbleText = pick(TASK_INTROS[lang]);
+                        worker.bubbleTimer = 400;
+                    }, 600));
+                    t += rand(4000, 6500);
+                }
+            }
+            scenario.lines.forEach((step, idx) => {
+                const bot = BOTS.find(b => b.id === step.botId);
+                if (!bot) return;
+                let text = step.text;
+                const prevStep = scenario.lines[idx - 1];
+                const prevBot = prevStep && prevStep.botId !== step.botId ? BOTS.find(b => b.id === prevStep.botId) : null;
+
+                // ~30% chance (once per chika): the reply is slow, so the other bot nudges first
+                if (prevBot && !usedNudge && Math.random() < 0.3) {
+                    usedNudge = true;
+                    t += rand(5000, 8000); // awkward silence
+                    say(prevBot, pick(NUDGE_LINES[lang]).replace('{name}', bot.name), t);
+                    t += rand(2500, 4500);
+                    text = pick(LATE_EXCUSES[lang]) + text;
+                }
+
+                say(bot, text, t);
+                t += typingDelayMs(scenario.lines[idx + 1]?.text || '');
+            });
+
+            // Finish this chika, then wait a natural gap before the next one
+            banterTimers.push(setTimeout(() => {
+                banterRunning = false;
+                scheduleNextBanter();
+            }, t));
+        }
+
+        function openBotChat(botId) {
+            const bot = BOTS.find(b => b.id === botId);
+            if (!bot) return;
+            if (bot.silent) {
+                itBotReact(bot); // IT Department: always busy, no chatbox
+                return;
+            }
+            if (bot.host) {
+                micReact(bot); // Live host: talks only during Facebook Live
+                return;
+            }
+            activeChatBotId = bot.id;
+            bot.state = 'TALKING TO BOSS';
+
+            document.getElementById('chatBotBadge').textContent = bot.emoji;
+            document.getElementById('chatBotBadge').style.background = bot.accentBg;
+            document.getElementById('chatBotName').textContent = bot.name;
+            document.getElementById('chatBotRole').textContent = bot.role;
+
+
+            if (bot.chatHistory.length === 0) {
+                const greeting = langMode === 'taglish'
+                    ? `Uy hi! Ako si ${bot.name}. Nakita kita sa CCTV ni Sir Junerie! Anong chika natin today? 😉`
+                    : `Hey there! I'm ${bot.name}. Spotted you on Sir Junerie's office radar! What's up? 😉`;
+                bot.chatHistory.push({ role: 'assistant', content: greeting });
+            }
+
+            renderChatMessages(bot);
+            renderQuickChips(bot);
+
+            const popup = document.getElementById('chatPopup');
+            popup.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                popup.classList.remove('closed');
+                popup.classList.add('open');
+            });
+        }
+
+        function closeBotChat() {
+            if (activeChatBotId) {
+                const bot = BOTS.find(b => b.id === activeChatBotId);
+                if (bot) {
+                    bot.state = 'WORKING';
+                    bot.tx = bot.deskPos.gx;
+                    bot.ty = bot.deskPos.gy;
+                }
+            }
+            activeChatBotId = null;
+            const popup = document.getElementById('chatPopup');
+            popup.classList.remove('open');
+            popup.classList.add('closed');
+            setTimeout(() => {
+                if (!activeChatBotId) popup.classList.add('hidden');
+            }, 220);
+        }
+
+        function renderChatMessages(bot) {
+            const box = document.getElementById('chatMessages');
+            box.innerHTML = bot.chatHistory.map((m, i) => {
+                const isUser = m.role === 'user';
+                // A bot answer to a visitor question can be flagged as wrong
+                const canReport = !isUser && i > 0 && bot.chatHistory[i - 1]?.role === 'user';
+                const flag = canReport
+                    ? (m.reported
+                        ? `<div class="text-[10px] text-slate-500 mt-1 ml-1">🚩 Na-report na. Salamat!</div>`
+                        : `<button type="button" onclick="reportBotReply(${i})" class="text-[10px] text-slate-500 hover:text-rose-300 mt-1 ml-1" aria-label="I-report na mali ang sagot">🚩 Mali ang sagot?</button>`)
+                    : '';
+                return `
+                    <div class="flex flex-col ${isUser ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words ${
+                            isUser
+                                ? 'bg-sky-600 text-white rounded-br-sm shadow'
+                                : 'bg-slate-800/90 text-slate-100 border border-white/10 rounded-bl-sm'
+                        }">${escapeHtml(m.content)}</div>${flag}
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function reportBotReply(i) {
+            const bot = BOTS.find(b => b.id === activeChatBotId);
+            if (!bot || !bot.chatHistory[i]) return;
+            const m = bot.chatHistory[i];
+            const note = prompt('Ano ang mali? (opsyonal) Ipapaalam ito kay Sir Junerie.') ;
+            if (note === null) return; // cancelled
+            try {
+                const res = await fetch('/api/report', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ botId: bot.id, q: bot.chatHistory[i - 1]?.content || '', a: m.content, note })
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!d.ok) { alert(d.error || 'Hindi na-report, subukan ulit.'); return; }
+                m.reported = true;
+                renderChatMessages(bot);
+            } catch { alert('Hindi maabot ang server.'); }
+        }
+
+        function renderQuickChips(bot) {
+            const container = document.getElementById('quickChips');
+            container.innerHTML = bot.quickPrompts.map((q, idx) => `
+                <button type="button" onclick="sendQuickPromptByIndex(${idx})" class="px-2.5 py-1 rounded-full text-[11px] bg-white/5 hover:bg-sky-500/20 border border-white/10 text-slate-300 hover:text-sky-200 whitespace-nowrap transition shrink-0">
+                    ${escapeHtml(q)}
+                </button>
+            `).join('');
+        }
+
+        function sendQuickPromptByIndex(idx) {
+            if (!activeChatBotId) return;
+            const bot = BOTS.find(b => b.id === activeChatBotId);
+            if (!bot || !bot.quickPrompts[idx]) return;
+            document.getElementById('chatInput').value = bot.quickPrompts[idx];
+            sendUserMessage(new Event('submit'));
+        }
+
+        async function sendUserMessage(e) {
+            e.preventDefault();
+            if (!activeChatBotId || isSendingMessage) return;
+            const input = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('chatSendBtn');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const bot = BOTS.find(b => b.id === activeChatBotId);
+            if (!bot) return;
+
+            isSendingMessage = true;
+            if (sendBtn) sendBtn.disabled = true;
+
+            input.value = '';
+            bot.chatHistory.push({ role: 'user', content: text });
+            renderChatMessages(bot);
+
+            // Show typing dots
+            const box = document.getElementById('chatMessages');
+            const typingEl = document.createElement('div');
+            typingEl.id = 'typingBubble';
+            typingEl.className = 'flex justify-start';
+            typingEl.innerHTML = `
+                <div class="px-3.5 py-2.5 rounded-2xl bg-slate-800/90 border border-white/10 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 dot-bounce"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 dot-bounce"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 dot-bounce"></span>
+                </div>
+            `;
+            box.appendChild(typingEl);
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                const reply = await fetchBotReply(bot, text);
+                bot.chatHistory.push({ role: 'assistant', content: reply });
+                saveChatMemory();
+                bot.bubbleText = reply.replace(/\s+/g, ' ').slice(0, 68) + (reply.length > 68 ? '...' : '');
+                bot.bubbleTimer = 260;
+                renderChatMessages(bot);
+            } finally {
+                const existingTyping = document.getElementById('typingBubble');
+                if (existingTyping) existingTyping.remove();
+                isSendingMessage = false;
+                if (sendBtn) sendBtn.disabled = false;
+                input.focus();
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        // =========================================================================
+        // 4. INTERACTIVE ISOMETRIC 3D OFFICE CANVAS RENDERER (MOBILE-FRIENDLY)
+        // =========================================================================
+        const canvas = document.getElementById('officeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Polyfill: older phones / in-app browsers (e.g. Facebook) may lack ctx.roundRect
+        if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                const rad = Math.max(0, Math.min(typeof r === 'number' ? r : 0, Math.abs(w) / 2, Math.abs(h) / 2));
+                this.moveTo(x + rad, y);
+                this.arcTo(x + w, y, x + w, y + h, rad);
+                this.arcTo(x + w, y + h, x, y + h, rad);
+                this.arcTo(x, y + h, x, y, rad);
+                this.arcTo(x, y, x + w, y, rad);
+                this.closePath();
+            };
+        }
+
+        let cam = { x: 0, y: 0, zoom: 1 };
+        let camInitialized = false;
+        let botScreenHitboxes = [];
+
+        const GRID_W = 8;
+        const GRID_H = 8;
+        const SOCIAL_START_X = 8.4;
+        const SOCIAL_W = 5;
+        const SOCIAL_H = 6;
+        const IT_X = 8.4;
+        const IT_Y = 6.4;
+        const IT_W = 5;
+        const IT_H = 4;
+        const TILE_W = 80;
+        const TILE_H = 40;
+        const WALL_H = 122;
+
+        const isMobile = () => window.innerWidth < 640;
+
+        // Subtle steam particles for Coffee Dispenser
+        const steamParticles = Array.from({ length: 6 }, (_, i) => ({
+            offset: i * 0.18,
+            drift: (Math.random() - 0.5) * 6
+        }));
+
+        // Background stars (normalized positions)
+        const bgStars = Array.from({ length: 70 }, () => ({
+            x: Math.random(), y: Math.random() * 0.8, r: Math.random() * 1.2 + 0.3, tw: Math.random() * Math.PI * 2
+        }));
+
+        // City skyline heights for the windows (fixed per window slot)
+        const skyline = Array.from({ length: 24 }, () => 0.25 + Math.random() * 0.6);
+
+        function viewRect() {
+            return canvas.parentElement.getBoundingClientRect();
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = viewRect();
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (!camInitialized) {
+                resetCamera();
+                camInitialized = true;
+            }
+        }
+
+        // Area of the canvas not covered by overlays (chika log sheet on phones)
+        function safeArea() {
+            const rect = viewRect();
+            const mobile = isMobile();
+            const log = document.getElementById('chikaLogPanel');
+            const top = mobile ? 6 : 12;
+            const bottom = mobile && log ? Math.min(rect.height * 0.35, log.getBoundingClientRect().height + 14) : 12;
+            const leftPad = !mobile && log ? Math.min(rect.width * 0.22, 250) : 4;
+            return { x: leftPad, y: top, w: rect.width - leftPad - 4, h: rect.height - top - bottom };
+        }
+
+        const WORLD_POINTS = [
+            [0, 0], [GRID_W, 0], [GRID_W, GRID_H], [0, GRID_H],
+            [SOCIAL_START_X + SOCIAL_W, 0], [SOCIAL_START_X + SOCIAL_W, SOCIAL_H],
+            [IT_X + IT_W, IT_Y + IT_H], [IT_X, IT_Y + IT_H]
+        ];
+
+        function worldBounds() {
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            WORLD_POINTS.forEach(([gx, gy]) => {
+                const x = (gx - gy) * TILE_W / 2;
+                const y = (gx + gy) * TILE_H / 2;
+                minX = Math.min(minX, x);
+                maxX = Math.max(maxX, x);
+                minY = Math.min(minY, y - (gy === 0 || gx === 0 ? WALL_H : 30));
+                maxY = Math.max(maxY, y + 18);
+            });
+            return { minX, maxX, minY, maxY };
+        }
+
+        // full = show the whole HQ; otherwise phones get a closer, easier-to-tap view
+        function resetCamera(full = false) {
+            const a = safeArea();
+            const b = worldBounds();
+            const fitW = a.w / (b.maxX - b.minX);
+            const fitH = a.h / (b.maxY - b.minY);
+            let zoom = Math.min(fitW, fitH) * 0.97;
+            if (!full && isMobile()) zoom = Math.min(fitH * 0.95, zoom * 1.6);
+            cam.zoom = Math.max(0.3, Math.min(1.15, zoom));
+            const cx = (b.minX + b.maxX) / 2 - (full || !isMobile() ? 0 : 35);
+            cam.x = a.x + a.w / 2 - cx * cam.zoom;
+            cam.y = a.y + a.h / 2 - ((b.minY + b.maxY) / 2) * cam.zoom;
+        }
+
+        const ZONE_VIEWS = {
+            desks:  { gx: 4.0, gy: 3.6, z: 1.25 },
+            social: { gx: 10.9, gy: 3.0, z: 1.35 },
+            it:     { gx: 10.9, gy: 8.3, z: 1.4 },
+            pantry: { gx: 1.4, gy: 1.0, z: 1.7 },
+            lounge: { gx: 1.6, gy: 5.1, z: 1.6 }
+        };
+
+        function focusZone(zone, btnEl) {
+            document.querySelectorAll('.zone-tab').forEach(t => {
+                t.classList.remove('active', 'ring-2', 'ring-sky-400/60');
+            });
+            if (btnEl) btnEl.classList.add('active', 'ring-2', 'ring-sky-400/60');
+
+            if (zone === 'all' || !ZONE_VIEWS[zone]) {
+                resetCamera(true);
+                return;
+            }
+            const v = ZONE_VIEWS[zone];
+            const a = safeArea();
+            const z = v.z * (isMobile() ? 0.62 : 0.88);
+            cam.zoom = z;
+            cam.x = a.x + a.w / 2 - (v.gx - v.gy) * (TILE_W / 2) * z;
+            cam.y = a.y + a.h / 2 - (v.gx + v.gy) * (TILE_H / 2) * z + 34 * z;
+        }
+
+        function zoomAt(factor, px, py) {
+            const nz = Math.max(0.28, Math.min(2.8, cam.zoom * factor));
+            const f = nz / cam.zoom;
+            cam.x = px - (px - cam.x) * f;
+            cam.y = py - (py - cam.y) * f;
+            cam.zoom = nz;
+        }
+
+        function zoomBy(factor) {
+            const a = safeArea();
+            zoomAt(factor, a.x + a.w / 2, a.y + a.h / 2);
+        }
+
+        function isoToScreen(gx, gy) {
+            return {
+                x: cam.x + (gx - gy) * (TILE_W * 0.5) * cam.zoom,
+                y: cam.y + (gx + gy) * (TILE_H * 0.5) * cam.zoom
+            };
+        }
+
+        function quad(points) {
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+            ctx.closePath();
+        }
+
+        function up(p, h) {
+            return { x: p.x, y: p.y - h };
+        }
+
+        // Box on the floor (or lifted by `elev` px) — top / front-left / front-right faces
+        function drawIsoBox(gx, gy, w, d, h, topColor, leftColor, rightColor, elev = 0) {
+            const e = elev * cam.zoom;
+            const p0 = up(isoToScreen(gx, gy), e);
+            const p1 = up(isoToScreen(gx + w, gy), e);
+            const p2 = up(isoToScreen(gx + w, gy + d), e);
+            const p3 = up(isoToScreen(gx, gy + d), e);
+            const lift = h * cam.zoom;
+
+            ctx.fillStyle = leftColor;
+            quad([p3, p2, up(p2, lift), up(p3, lift)]);
+            ctx.fill();
+
+            ctx.fillStyle = rightColor;
+            quad([p2, p1, up(p1, lift), up(p2, lift)]);
+            ctx.fill();
+
+            ctx.fillStyle = topColor;
+            quad([up(p0, lift), up(p1, lift), up(p2, lift), up(p3, lift)]);
+            ctx.fill();
+        }
+
+        function floorTiles(x0, y0, w, h, colA, colB, lineColor) {
+            for (let gx = 0; gx < w; gx++) {
+                for (let gy = 0; gy < h; gy++) {
+                    const rx = x0 + gx, ry = y0 + gy;
+                    ctx.fillStyle = (gx + gy) % 2 === 0 ? colA : colB;
+                    quad([isoToScreen(rx, ry), isoToScreen(rx + 1, ry), isoToScreen(rx + 1, ry + 1), isoToScreen(rx, ry + 1)]);
+                    ctx.fill();
+                    ctx.strokeStyle = lineColor;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function floorRect(gx, gy, w, d, fill, alpha = 1) {
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = fill;
+            quad([isoToScreen(gx, gy), isoToScreen(gx + w, gy), isoToScreen(gx + w, gy + d), isoToScreen(gx, gy + d)]);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        function floorRim(x0, y0, w, h, colLeft, colRight) {
+            const rimH = 14 * cam.zoom;
+            const a = isoToScreen(x0, y0 + h), b = isoToScreen(x0 + w, y0 + h), c = isoToScreen(x0 + w, y0);
+            ctx.fillStyle = colLeft;
+            quad([a, b, { x: b.x, y: b.y + rimH }, { x: a.x, y: a.y + rimH }]);
+            ctx.fill();
+            ctx.fillStyle = colRight;
+            quad([b, c, { x: c.x, y: c.y + rimH }, { x: b.x, y: b.y + rimH }]);
+            ctx.fill();
+        }
+
+        // Text painted on a wall (plane 'y0' = back-right wall, 'x0' = back-left wall) or on the floor
+        function paintText(gx, gy, height, text, plane, font, color, glow) {
+            const p = up(isoToScreen(gx, gy), height * cam.zoom);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            if (plane === 'y0') ctx.transform(0.894, 0.447, 0, 1, 0, 0);
+            else if (plane === 'x0') ctx.transform(0.894, -0.447, 0, 1, 0, 0);
+            else if (plane === 'floor') ctx.transform(0.894, 0.447, -0.894, 0.447, 0, 0);
+            ctx.font = font;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (glow) {
+                ctx.shadowColor = glow;
+                ctx.shadowBlur = 12 * cam.zoom;
+            }
+            ctx.fillStyle = color;
+            ctx.fillText(text, 0, 0);
+            ctx.restore();
+        }
+
+        function drawPlant(gx, gy, scale = 1) {
+            const z = cam.zoom;
+            drawIsoBox(gx, gy, 0.4 * scale, 0.4 * scale, 15 * scale, '#b45309', '#92400e', '#78350f');
+            const ps = isoToScreen(gx + 0.2 * scale, gy + 0.2 * scale);
+            const leaves = [
+                [0, -30, 13, '#16a34a'], [-8, -24, 10, '#15803d'], [8, -24, 10, '#22c55e'], [0, -40, 9, '#4ade80']
+            ];
+            leaves.forEach(([dx, dy, r, c]) => {
+                ctx.fillStyle = c;
+                ctx.beginPath();
+                ctx.arc(ps.x + dx * z * scale, ps.y + dy * z * scale, r * z * scale, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawOfficeChair(gx, gy, accentColor = '#38bdf8') {
+            const z = cam.zoom;
+            const base = isoToScreen(gx + 0.2, gy + 0.2);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2 * z;
+            ctx.beginPath();
+            ctx.moveTo(base.x - 9 * z, base.y + 3 * z);
+            ctx.lineTo(base.x + 9 * z, base.y - 3 * z);
+            ctx.moveTo(base.x - 8 * z, base.y - 3 * z);
+            ctx.lineTo(base.x + 8 * z, base.y + 3 * z);
+            ctx.stroke();
+            drawIsoBox(gx + 0.14, gy + 0.14, 0.12, 0.12, 8, '#334155', '#1e293b', '#0f172a');
+            drawIsoBox(gx, gy, 0.42, 0.42, 5, '#1e293b', '#0f172a', accentColor, 8);
+            drawIsoBox(gx, gy, 0.1, 0.42, 16, accentColor, '#1e293b', '#0f172a', 13);
+        }
+
+        // Desk with monitors, keyboard, mug — monitors: 1 (main), 2 (social), 3 (IT)
+        function drawWorkstation(gx, gy, screenGlow, monitors = 1) {
+            const z = cam.zoom;
+            const t = Date.now();
+            drawIsoBox(gx, gy, 0.72, 1.25, 4, '#f8fafc', '#cbd5e1', '#94a3b8', 18);
+            // legs
+            drawIsoBox(gx + 0.02, gy + 0.02, 0.06, 0.06, 18, '#64748b', '#475569', '#334155');
+            drawIsoBox(gx + 0.64, gy + 0.02, 0.06, 0.06, 18, '#64748b', '#475569', '#334155');
+            drawIsoBox(gx + 0.02, gy + 1.17, 0.06, 0.06, 18, '#64748b', '#475569', '#334155');
+            drawIsoBox(gx + 0.64, gy + 1.17, 0.06, 0.06, 18, '#64748b', '#475569', '#334155');
+            // keyboard & mouse
+            drawIsoBox(gx + 0.12, gy + 0.3, 0.18, 0.42, 2, '#334155', '#1e293b', '#0f172a', 22);
+            drawIsoBox(gx + 0.16, gy + 0.82, 0.1, 0.08, 2, '#475569', '#1e293b', '#0f172a', 22);
+            // mug
+            drawIsoBox(gx + 0.16, gy + 1.0, 0.1, 0.1, 6, '#fef3c7', '#f8fafc', '#e2e8f0', 22);
+
+            const slots = monitors === 1 ? [[0.25, 0.6]] : monitors === 2 ? [[0.12, 0.5], [0.66, 0.5]] : [[0.02, 0.38], [0.43, 0.38], [0.84, 0.38]];
+            slots.forEach(([off, len], i) => {
+                const flicker = monitors === 3 ? 0.75 + Math.sin(t * 0.02 + i * 2 + gx) * 0.25 : 1;
+                ctx.globalAlpha = flicker;
+                drawIsoBox(gx + 0.48, gy + off, 0.08, len, 20, '#0f172a', '#1e293b', i === 1 && monitors === 2 ? '#e879f9' : screenGlow, 26);
+                ctx.globalAlpha = 1;
+            });
+            drawIsoBox(gx + 0.5, gy + 0.55, 0.05, 0.12, 4, '#475569', '#334155', '#1e293b', 22);
+        }
+
+        function drawCoffeePantry() {
+            drawIsoBox(0.35, 0.35, 1.55, 0.65, 24, '#e2e8f0', '#94a3b8', '#64748b');
+            drawIsoBox(0.35, 0.35, 1.55, 0.65, 2, '#0f172a', '#1e293b', '#1e293b', 24);
+            drawIsoBox(0.5, 0.45, 0.42, 0.38, 16, '#1e293b', '#0f172a', '#334155', 26);
+            drawIsoBox(0.62, 0.7, 0.12, 0.12, 6, '#f8fafc', '#cbd5e1', '#d97706', 26);
+            drawIsoBox(1.05, 0.5, 0.16, 0.16, 6, '#fef3c7', '#fde68a', '#f59e0b', 26);
+            drawIsoBox(1.26, 0.52, 0.16, 0.16, 5, '#fef3c7', '#fde68a', '#f59e0b', 26);
+            drawIsoBox(1.98, 0.35, 0.48, 0.48, 32, '#f8fafc', '#cbd5e1', '#94a3b8');
+            drawIsoBox(2.06, 0.43, 0.32, 0.32, 18, '#7dd3fc', '#0284c7', '#0369a1', 32);
+
+            const steamOrigin = isoToScreen(0.7, 0.65);
+            const t = Date.now() * 0.0012;
+            steamParticles.forEach(p => {
+                const cycle = (t + p.offset) % 1;
+                const sy = steamOrigin.y - (44 + cycle * 26) * cam.zoom;
+                const sx = steamOrigin.x + Math.sin(cycle * 6 + p.drift) * 4 * cam.zoom;
+                ctx.fillStyle = `rgba(241, 245, 249, ${(1 - cycle) * 0.55})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, (2.2 + cycle * 2.5) * cam.zoom, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawWindow(x0, x1, wallH) {
+            const a = isoToScreen(x0, 0.03), b = isoToScreen(x1, 0.03);
+            const lo = wallH * 0.24, hi = wallH * 0.8;
+            ctx.save();
+            quad([up(a, lo), up(b, lo), up(b, hi), up(a, hi)]);
+            ctx.clip();
+            const g = ctx.createLinearGradient(0, a.y - hi, 0, a.y - lo);
+            g.addColorStop(0, '#1e1b4b');
+            g.addColorStop(0.6, '#1e3a8a');
+            g.addColorStop(1, '#0e7490');
+            ctx.fillStyle = g;
+            ctx.fillRect(Math.min(a.x, b.x) - 2, a.y - hi - 40, Math.abs(b.x - a.x) + 4, hi + 80);
+            // skyline
+            const n = 6;
+            for (let k = 0; k < n; k++) {
+                const u0 = k / n, u1 = (k + 0.8) / n;
+                const pA = { x: a.x + (b.x - a.x) * u0, y: a.y + (b.y - a.y) * u0 };
+                const pB = { x: a.x + (b.x - a.x) * u1, y: a.y + (b.y - a.y) * u1 };
+                const hgt = lo + (hi - lo) * skyline[(Math.round(x0 * 7) + k) % skyline.length] * 0.7;
+                ctx.fillStyle = '#0b1530';
+                quad([up(pA, lo), up(pB, lo), up(pB, hgt), up(pA, hgt)]);
+                ctx.fill();
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+                for (let r = 0; r < 3; r++) {
+                    const yy = lo + 6 * cam.zoom + r * 7 * cam.zoom;
+                    if (yy < hgt - 3 * cam.zoom && (k + r) % 2 === 0) {
+                        const m = { x: (pA.x + pB.x) / 2, y: (pA.y + pB.y) / 2 };
+                        ctx.fillRect(m.x - 1.2 * cam.zoom, m.y - yy, 2.4 * cam.zoom, 2.4 * cam.zoom);
+                    }
+                }
+            }
+            ctx.restore();
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.6)';
+            ctx.lineWidth = 1.5;
+            quad([up(a, lo), up(b, lo), up(b, hi), up(a, hi)]);
+            ctx.stroke();
+            const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y - lo);
+            ctx.lineTo(m.x, m.y - hi);
+            ctx.stroke();
+        }
+
+        let clockCache = { at: 0, h: 0, m: 0 };
+        function manilaTime() {
+            if (Date.now() - clockCache.at > 5000) {
+                let h = 0, m = 0;
+                try {
+                    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+                    h = parseInt(parts.find(x => x.type === 'hour').value, 10) || 0;
+                    m = parseInt(parts.find(x => x.type === 'minute').value, 10) || 0;
+                } catch {
+                    const d = new Date(Date.now() + 8 * 3600 * 1000);
+                    h = d.getUTCHours();
+                    m = d.getUTCMinutes();
+                }
+                clockCache = { at: Date.now(), h, m };
+            }
+            return clockCache;
+        }
+
+        function drawWallClock(gy, wallH) {
+            const z = cam.zoom;
+            const c = up(isoToScreen(0.02, gy), wallH * 0.66);
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.transform(0.894, -0.447, 0, 1, 0, 0);
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2 * z;
+            ctx.beginPath();
+            ctx.arc(0, 0, 11 * z, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            const { h, m } = manilaTime();
+            const ha = ((h % 12) + m / 60) / 12 * Math.PI * 2 - Math.PI / 2;
+            const ma = m / 60 * Math.PI * 2 - Math.PI / 2;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineCap = 'round';
+            ctx.lineWidth = 2 * z;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(ha) * 5.5 * z, Math.sin(ha) * 5.5 * z);
+            ctx.stroke();
+            ctx.lineWidth = 1.3 * z;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(ma) * 8.5 * z, Math.sin(ma) * 8.5 * z);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPendantLight(gx, gy, wallH) {
+            const z = cam.zoom;
+            const p = isoToScreen(gx, gy);
+            const bulbY = p.y - wallH * 0.62;
+            // floor glow
+            const fg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 60 * z);
+            fg.addColorStop(0, 'rgba(253, 230, 138, 0.16)');
+            fg.addColorStop(1, 'rgba(253, 230, 138, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, 60 * z, 30 * z, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y - wallH * 1.05);
+            ctx.lineTo(p.x, bulbY - 6 * z);
+            ctx.stroke();
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.moveTo(p.x - 9 * z, bulbY);
+            ctx.lineTo(p.x + 9 * z, bulbY);
+            ctx.lineTo(p.x + 4 * z, bulbY - 7 * z);
+            ctx.lineTo(p.x - 4 * z, bulbY - 7 * z);
+            ctx.closePath();
+            ctx.fill();
+            const bg = ctx.createRadialGradient(p.x, bulbY + 2 * z, 1, p.x, bulbY + 2 * z, 16 * z);
+            bg.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+            bg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.arc(p.x, bulbY + 2 * z, 16 * z, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawServerRack(gx, gy, idx) {
+            const z = cam.zoom;
+            const w = 0.6, d = 0.5, h = 62;
+            drawIsoBox(gx, gy, w, d, h, '#334155', '#111827', '#1f2937');
+            // blinking LEDs on the front-left face
+            const p3 = isoToScreen(gx, gy + d), p2 = isoToScreen(gx + w, gy + d);
+            const t = Date.now() * 0.004;
+            for (let row = 0; row < 7; row++) {
+                const v = (10 + row * 9) * z;
+                // unit separator
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(p3.x, p3.y - v + 4 * z);
+                ctx.lineTo(p2.x, p2.y - v + 4 * z);
+                ctx.stroke();
+                for (let k = 0; k < 4; k++) {
+                    const u = 0.15 + k * 0.2;
+                    const on = Math.sin(t * (1.3 + k * 0.7) + row * 1.7 + idx * 3 + k) > -0.2;
+                    if (!on) continue;
+                    ctx.fillStyle = (row + k + idx) % 5 === 0 ? '#f59e0b' : ((row * k + idx) % 7 === 0 ? '#38bdf8' : '#22c55e');
+                    const x = p3.x + (p2.x - p3.x) * u;
+                    const y = p3.y + (p2.y - p3.y) * u - v;
+                    ctx.fillRect(x - 1.2 * z, y - 1.2 * z, 2.4 * z, 2.4 * z);
+                }
+            }
+        }
+
+        function drawGlassPartition(x0, y0, x1, y1, h, tint) {
+            const a = isoToScreen(x0, y0), b = isoToScreen(x1, y1);
+            const hh = h * cam.zoom;
+            ctx.fillStyle = tint;
+            quad([a, b, up(b, hh), up(a, hh)]);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(167, 243, 208, 0.55)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y - hh);
+            ctx.lineTo(b.x, b.y - hh);
+            ctx.stroke();
+        }
+
+        function drawNeonSign(cx, cy, text, color, bg, pulse = 1) {
+            const z = cam.zoom;
+            ctx.save();
+            ctx.font = `bold ${Math.max(8, Math.round(10 * z))}px JetBrains Mono, monospace`;
+            const w = ctx.measureText(text).width + 18 * z;
+            const h = 20 * z;
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 6 * z);
+            ctx.fill();
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 10 * z * pulse;
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.6 + 0.4 * pulse;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, cx, cy + 0.5);
+            ctx.restore();
+        }
+
+        function drawOfficeScene() {
+            const rect = viewRect();
+            const z = cam.zoom;
+            const t = Date.now();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+
+            // Night-sky background
+            const bg = ctx.createLinearGradient(0, 0, 0, rect.height);
+            bg.addColorStop(0, '#0b1023');
+            bg.addColorStop(0.55, '#121b3d');
+            bg.addColorStop(1, '#080d1c');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, rect.width, rect.height);
+            bgStars.forEach(st => {
+                ctx.fillStyle = `rgba(226, 232, 240, ${0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 0.0015 + st.tw))})`;
+                ctx.beginPath();
+                ctx.arc(st.x * rect.width, st.y * rect.height, st.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            const glow = ctx.createRadialGradient(cam.x, cam.y + 200 * z, 20, cam.x, cam.y + 200 * z, 620 * z);
+            glow.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+            glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, rect.width, rect.height);
+
+            const wallH = WALL_H * z;
+            const c0 = isoToScreen(0, 0);
+            const c1 = isoToScreen(GRID_W, 0);
+            const c3 = isoToScreen(0, GRID_H);
+
+            // === MAIN OFFICE WALLS ===
+            let wg = ctx.createLinearGradient(0, c0.y - wallH, 0, c0.y);
+            wg.addColorStop(0, '#24324f');
+            wg.addColorStop(1, '#1a2540');
+            ctx.fillStyle = wg;
+            quad([c3, c0, up(c0, wallH), up(c3, wallH)]);
+            ctx.fill();
+            wg = ctx.createLinearGradient(0, c0.y - wallH, 0, c1.y);
+            wg.addColorStop(0, '#1f2b47');
+            wg.addColorStop(1, '#162038');
+            ctx.fillStyle = wg;
+            quad([c0, c1, up(c1, wallH), up(c0, wallH)]);
+            ctx.fill();
+            // baseboards & top trim
+            ctx.fillStyle = '#0f172a';
+            quad([c3, c0, up(c0, 7 * z), up(c3, 7 * z)]);
+            ctx.fill();
+            quad([c0, c1, up(c1, 7 * z), up(c0, 7 * z)]);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(c3.x, c3.y - wallH);
+            ctx.lineTo(c0.x, c0.y - wallH);
+            ctx.lineTo(c1.x, c1.y - wallH);
+            ctx.stroke();
+            // wall corner edge
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(c0.x, c0.y);
+            ctx.lineTo(c0.x, c0.y - wallH);
+            ctx.stroke();
+
+            for (let i = 0; i < 3; i++) drawWindow(4.3 + i * 1.15, 5.2 + i * 1.15, wallH);
+
+            // Neon brand sign above the pantry
+            const pulse = 0.8 + Math.sin(t * 0.004) * 0.2;
+            paintText(2.0, 0.02, WALL_H * 0.66, "SIR JUNERIE • AI HQ", 'y0', `800 ${Math.max(8, Math.round(13 * z))}px Inter, sans-serif`, `rgba(165, 243, 252, ${pulse})`, '#22d3ee');
+
+            // Wall clock (real Manila time) + "AI ENGINEER" board on the left wall
+            drawWallClock(2.4, wallH);
+            const bA = isoToScreen(0.02, 4.1), bB = isoToScreen(0.02, 6.3);
+            ctx.fillStyle = '#e2e8f0';
+            quad([up(bA, wallH * 0.36), up(bB, wallH * 0.36), up(bB, wallH * 0.72), up(bA, wallH * 0.72)]);
+            ctx.fill();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            paintText(0.02, 5.2, WALL_H * 0.62, 'BOSS = AI ENGINEER', 'x0', `800 ${Math.max(6, Math.round(7.5 * z))}px Inter, sans-serif`, '#1e3a8a');
+            // little growth chart on the board
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2 * z;
+            ctx.beginPath();
+            [[4.7, 0.42], [5.0, 0.46], [5.3, 0.45], [5.6, 0.52], [5.85, 0.56]].forEach(([gy, hv], i) => {
+                const p = up(isoToScreen(0.02, gy), wallH * hv);
+                if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+
+            // === SOCIAL MEDIA STUDIO WALL ===
+            const s0 = isoToScreen(SOCIAL_START_X, 0);
+            const s1 = isoToScreen(SOCIAL_START_X + SOCIAL_W, 0);
+            wg = ctx.createLinearGradient(0, s0.y - wallH, 0, s1.y);
+            wg.addColorStop(0, '#3b0f78');
+            wg.addColorStop(1, '#260a52');
+            ctx.fillStyle = wg;
+            quad([s0, s1, up(s1, wallH), up(s0, wallH)]);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(232, 121, 249, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(s0.x, s0.y - wallH);
+            ctx.lineTo(s1.x, s1.y - wallH);
+            ctx.stroke();
+            for (let i = 0; i < 4; i++) {
+                const aS = isoToScreen(SOCIAL_START_X + 0.5 + i * 1.05, 0.05);
+                const aE = isoToScreen(SOCIAL_START_X + 1.25 + i * 1.05, 0.05);
+                ctx.fillStyle = i % 2 === 0 ? '#4c1d95' : '#581c87';
+                quad([up(aS, wallH * 0.22), up(aE, wallH * 0.22), up(aE, wallH * 0.52), up(aS, wallH * 0.52)]);
+                ctx.fill();
+            }
+            const neonPos = isoToScreen(SOCIAL_START_X + 2.4, 0.06);
+            drawNeonSign(neonPos.x, neonPos.y - wallH * 0.8, '● ON AIR', '#fb7185', 'rgba(244, 63, 94, 0.25)', 0.75 + Math.sin(t * 0.006) * 0.25);
+
+            // === FLOORS ===
+            floorTiles(0, 0, GRID_W, GRID_H, '#d5dce7', '#e4e9f1', 'rgba(100, 116, 139, 0.22)');
+            floorTiles(SOCIAL_START_X, 0, SOCIAL_W, SOCIAL_H, '#3b0764', '#4a044e', 'rgba(232, 121, 249, 0.24)');
+            floorTiles(IT_X, IT_Y, IT_W, IT_H, '#0c1f1b', '#10291f', 'rgba(34, 197, 94, 0.28)');
+
+            // doorways
+            floorRect(GRID_W, 2, SOCIAL_START_X - GRID_W, 2, '#a855f7', 0.55);
+            floorRect(10.0, SOCIAL_H, 1.6, IT_Y - SOCIAL_H, '#14b8a6', 0.55);
+
+            // rugs
+            floorRect(0.5, 4.0, 2.3, 2.5, '#0e7490', 0.5);
+            floorRect(0.65, 4.15, 2.0, 2.2, '#155e75', 0.45);
+            floorRect(5.95, 0.95, 1.4, 2.1, '#334155', 0.3);
+
+            // glowing cable lines in IT floor
+            const cablePulse = 0.25 + 0.25 * Math.sin(t * 0.003);
+            ctx.strokeStyle = `rgba(34, 197, 94, ${cablePulse + 0.2})`;
+            ctx.lineWidth = 1.6 * z;
+            ctx.beginPath();
+            let cp = isoToScreen(IT_X + 0.4, IT_Y + 1.2);
+            ctx.moveTo(cp.x, cp.y);
+            cp = isoToScreen(IT_X + 4.6, IT_Y + 1.2);
+            ctx.lineTo(cp.x, cp.y);
+            ctx.stroke();
+
+            // floor labels
+            const labelFont = `900 ${Math.max(9, Math.round(20 * z))}px Inter, sans-serif`;
+            paintText(3.2, 7.45, 0, 'MAIN OFFICE', 'floor', labelFont, 'rgba(30, 64, 175, 0.16)');
+            paintText(11.2, 5.4, 0, 'SOCIAL STUDIO', 'floor', labelFont, 'rgba(244, 114, 182, 0.22)');
+            paintText(11.0, 9.95, 0, 'IT DEPARTMENT', 'floor', labelFont, 'rgba(74, 222, 128, 0.22)');
+
+            // rims
+            floorRim(0, 0, GRID_W, GRID_H, '#1d4ed8', '#1e40af');
+            floorRim(SOCIAL_START_X, 0, SOCIAL_W, SOCIAL_H, '#c026d3', '#a21caf');
+            floorRim(IT_X, IT_Y, IT_W, IT_H, '#16a34a', '#15803d');
+
+            // === MAIN OFFICE FURNITURE ===
+            drawCoffeePantry();
+
+            // Bookshelf on left wall
+            drawIsoBox(0.08, 6.5, 0.42, 1.3, 70, '#78350f', '#92400e', '#451a03');
+            const bookColors = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316'];
+            [16, 34, 52].forEach((lvl, li) => {
+                for (let k = 0; k < 5; k++) {
+                    drawIsoBox(0.5, 6.58 + k * 0.23, 0.03, 0.15, 12 + ((k + li) % 3) * 2, bookColors[(k + li * 2) % 6], bookColors[(k + li * 2) % 6], bookColors[(k + li * 2 + 1) % 6], lvl);
+                }
+            });
+
+            // Lounge sofa, cushions & coffee table
+            drawIsoBox(0.7, 4.3, 0.8, 1.9, 14, '#2563eb', '#1d4ed8', '#1e3a8a');
+            drawIsoBox(0.7, 4.3, 0.25, 1.9, 18, '#3b82f6', '#2563eb', '#1e40af', 14);
+            drawIsoBox(0.7, 4.3, 0.8, 0.18, 10, '#3b82f6', '#1d4ed8', '#1e40af', 14);
+            drawIsoBox(0.7, 6.02, 0.8, 0.18, 10, '#3b82f6', '#1d4ed8', '#1e40af', 14);
+            drawIsoBox(1.0, 4.6, 0.3, 0.35, 6, '#f472b6', '#db2777', '#be185d', 14);
+            drawIsoBox(1.0, 5.55, 0.3, 0.35, 6, '#facc15', '#ca8a04', '#a16207', 14);
+            drawIsoBox(1.85, 4.65, 0.55, 1.1, 4, '#b45309', '#92400e', '#78350f', 9);
+            drawIsoBox(1.9, 4.7, 0.06, 0.06, 9, '#451a03', '#451a03', '#451a03');
+            drawIsoBox(2.3, 5.65, 0.06, 0.06, 9, '#451a03', '#451a03', '#451a03');
+            drawIsoBox(2.0, 5.0, 0.14, 0.14, 5, '#fef3c7', '#f8fafc', '#e2e8f0', 13);
+
+            // Workstations
+            BOTS.filter(b => b.dept === 'main').forEach(b => {
+                drawOfficeChair(b.deskPos.gx + 0.05, b.deskPos.gy + 0.3, b.color);
+                drawWorkstation(b.deskPos.gx + 0.55, b.deskPos.gy - 0.1, b.color, 1);
+            });
+
+            // Meeting room: table, chairs, glass partition
+            [[6.25, 0.75], [6.75, 0.75], [6.25, 3.0], [6.75, 3.0]].forEach(([gx, gy]) => drawIsoBox(gx, gy, 0.3, 0.3, 12, '#475569', '#334155', '#1e293b'));
+            drawIsoBox(6.1, 1.1, 1.1, 1.8, 4, '#a16207', '#78350f', '#92400e', 16);
+            drawIsoBox(6.55, 1.9, 0.2, 0.2, 16, '#334155', '#1e293b', '#0f172a');
+            drawIsoBox(6.4, 1.6, 0.25, 0.18, 2, '#e2e8f0', '#cbd5e1', '#94a3b8', 20);
+            const g0 = isoToScreen(5.7, 0.8);
+            const g1 = isoToScreen(5.7, 3.2);
+            const gh = 68 * z;
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.18)';
+            quad([g0, g1, up(g1, gh), up(g0, gh)]);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(224, 242, 254, 0.6)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            drawPlant(0.6, 2.75);
+            drawPlant(3.2, 0.5);
+            drawPlant(3.6, 6.9, 1.1);
+            drawPlant(7.2, 3.4);
+            drawPlant(7.3, 7.3, 1.2);
+
+            drawPendantLight(2.9, 2.5, wallH);
+            drawPendantLight(5.0, 4.6, wallH);
+            drawPendantLight(6.65, 2.0, wallH);
+
+            // === SOCIAL STUDIO FURNITURE ===
+            BOTS.filter(b => b.dept === 'social').forEach(b => {
+                drawOfficeChair(b.deskPos.gx + 0.05, b.deskPos.gy + 0.3, b.color);
+                drawWorkstation(b.deskPos.gx + 0.55, b.deskPos.gy - 0.1, b.color, 2);
+            });
+            // Ring light
+            const rlPos = isoToScreen(SOCIAL_START_X + 0.9, 1.1);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.2 * z;
+            ctx.beginPath();
+            ctx.moveTo(rlPos.x, rlPos.y);
+            ctx.lineTo(rlPos.x, rlPos.y - 46 * z);
+            ctx.stroke();
+            ctx.save();
+            ctx.shadowColor = '#fef08a';
+            ctx.shadowBlur = 14 * z;
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 3.2 * z;
+            ctx.beginPath();
+            ctx.arc(rlPos.x, rlPos.y - 54 * z, 9 * z, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+            // Camera on tripod
+            const camPos = isoToScreen(SOCIAL_START_X + 1.1, 4.9);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2 * z;
+            ctx.beginPath();
+            ctx.moveTo(camPos.x - 8 * z, camPos.y + 4 * z);
+            ctx.lineTo(camPos.x, camPos.y - 30 * z);
+            ctx.lineTo(camPos.x + 8 * z, camPos.y + 4 * z);
+            ctx.stroke();
+            drawIsoBox(SOCIAL_START_X + 0.95, 4.75, 0.3, 0.24, 10, '#1e293b', '#0f172a', '#f43f5e', 28);
+            drawPlant(SOCIAL_START_X + 4.2, 0.6);
+            // Mic's podcast stand + ON AIR light
+            BOTS.filter(b => b.dept === 'host').forEach(b => {
+                const ms = isoToScreen(b.deskPos.gx + 0.45, b.deskPos.gy - 0.15);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2 * z;
+                ctx.beginPath();
+                ctx.moveTo(ms.x, ms.y);
+                ctx.lineTo(ms.x, ms.y - 34 * z);
+                ctx.lineTo(ms.x - 8 * z, ms.y - 40 * z);
+                ctx.stroke();
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.ellipse(ms.x - 9 * z, ms.y - 42 * z, 3.5 * z, 5 * z, -0.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = isLiveMode && Math.sin(t * 0.008) > -0.3 ? '#f43f5e' : '#475569';
+                ctx.beginPath();
+                ctx.arc(ms.x + 10 * z, ms.y - 44 * z, 3.5 * z, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // === IT DEPARTMENT ===
+            const itTint = 'rgba(45, 212, 191, 0.12)';
+            drawGlassPartition(IT_X, IT_Y, IT_X, IT_Y + IT_H, 18, itTint);
+            drawGlassPartition(IT_X, IT_Y, 10.0, IT_Y, 18, itTint);
+            drawGlassPartition(11.6, IT_Y, IT_X + IT_W, IT_Y, 18, itTint);
+            [[11.85, 0], [12.55, 1]].forEach(([gx, i]) => drawServerRack(gx, IT_Y + 0.15, i));
+            BOTS.filter(b => b.dept === 'it').forEach(b => {
+                drawOfficeChair(b.deskPos.gx + 0.05, b.deskPos.gy + 0.3, b.color);
+                drawWorkstation(b.deskPos.gx + 0.55, b.deskPos.gy - 0.1, '#22c55e', 3);
+            });
+            // ticket monitor stand: "TICKETS 99+"
+            drawIsoBox(8.75, 6.75, 0.12, 0.7, 26, '#0f172a', '#1e293b', '#ef4444', 14);
+            drawIsoBox(8.78, 7.05, 0.06, 0.1, 14, '#475569', '#334155', '#1e293b');
+            // energy drinks & pizza box (always overtime!)
+            drawIsoBox(12.95, 9.75, 0.42, 0.42, 3, '#fbbf24', '#d97706', '#b45309');
+            drawIsoBox(9.25, 10.0, 0.08, 0.08, 7, '#22c55e', '#15803d', '#166534');
+            drawIsoBox(9.4, 10.05, 0.08, 0.08, 7, '#3b82f6', '#1d4ed8', '#1e40af');
+            const itSign = isoToScreen(12.5, IT_Y + 0.4);
+            const flick = Math.sin(t * 0.03) > -0.9 ? 1 : 0.3;
+            drawNeonSign(itSign.x, itSign.y - 84 * z, '🛠️ IT DEPT • BUSY 24/7', '#4ade80', 'rgba(20, 83, 45, 0.75)', flick);
+
+            // === BOTS (sorted by depth) ===
+            botScreenHitboxes = [];
+            [...BOTS].sort((a, b) => (a.x + a.y) - (b.x + b.y)).forEach(drawBot);
+        }
+
+        function drawBot(bot) {
+            const z = cam.zoom;
+            const t = Date.now();
+            const pos = isoToScreen(bot.x, bot.y);
+            const bob = Math.sin(t * 0.005 + bot.x * 3) * 2.2 * z;
+            const r = 14 * z;
+            const bodyH = 30 * z;
+            const topY = pos.y - bodyH - 3 * z + bob;
+            const active = activeChatBotId === bot.id;
+
+            // shadow
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(pos.x, pos.y + 1 * z, r * 1.15, r * 0.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // base ring
+            ctx.strokeStyle = active ? '#facc15' : bot.color;
+            ctx.globalAlpha = active ? 1 : 0.7;
+            ctx.lineWidth = active ? 3 : 1.6;
+            ctx.beginPath();
+            ctx.ellipse(pos.x, pos.y, r * 1.3, r * 0.62, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            // arms (wave while talking)
+            const talking = !bot.silent && (bot.state === 'CHATTING' || bot.state === 'TALKING TO BOSS' || bot.bubbleTimer > 0);
+            const typing = bot.silent && bot.state === 'WORKING';
+            const wave = talking ? Math.sin(t * 0.012) * 0.7 : (typing ? Math.sin(t * 0.04) * 0.25 : 0);
+            ctx.fillStyle = '#475569';
+            [[-1, 0], [1, wave]].forEach(([side, rot]) => {
+                ctx.save();
+                ctx.translate(pos.x + side * r * 1.02, topY + bodyH * 0.45);
+                ctx.rotate(side * (0.35 + rot));
+                ctx.beginPath();
+                ctx.roundRect(-2.5 * z, 0, 5 * z, 12 * z, 2.5 * z);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // body
+            const g = ctx.createLinearGradient(pos.x - r, topY, pos.x + r, topY + bodyH);
+            g.addColorStop(0, '#94a3b8');
+            g.addColorStop(0.45, '#475569');
+            g.addColorStop(1, '#1e293b');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.roundRect(pos.x - r, topY, r * 2, bodyH, r);
+            ctx.fill();
+
+            // belly light
+            ctx.fillStyle = bot.color;
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath();
+            ctx.roundRect(pos.x - r * 0.45, topY + bodyH * 0.66, r * 0.9, 3.2 * z, 1.6 * z);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            // visor + eyes (blink)
+            ctx.fillStyle = '#0b1220';
+            ctx.beginPath();
+            ctx.roundRect(pos.x - r * 0.74, topY + r * 0.42, r * 1.48, r * 0.66, 5 * z);
+            ctx.fill();
+            const blink = ((t / 1000 + bot.x * 1.7) % 4) < 0.13;
+            ctx.fillStyle = bot.color;
+            ctx.shadowColor = bot.color;
+            ctx.shadowBlur = 6 * z;
+            [-1, 1].forEach(side => {
+                ctx.beginPath();
+                ctx.ellipse(pos.x + side * r * 0.3, topY + r * 0.75, 2.4 * z, blink ? 0.5 * z : 2.4 * z, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.shadowBlur = 0;
+
+            // antenna
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5 * z;
+            ctx.beginPath();
+            ctx.moveTo(pos.x, topY);
+            ctx.lineTo(pos.x, topY - 7 * z);
+            ctx.stroke();
+            const ant = 0.6 + 0.4 * Math.sin(t * 0.006 + bot.y);
+            ctx.fillStyle = bot.color;
+            ctx.globalAlpha = ant;
+            ctx.beginPath();
+            ctx.arc(pos.x, topY - 8.5 * z, 2.6 * z, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            // IT headset
+            if (bot.silent) {
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 2 * z;
+                ctx.beginPath();
+                ctx.arc(pos.x, topY + r * 0.7, r * 1.05, Math.PI * 1.08, Math.PI * 1.92);
+                ctx.stroke();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(pos.x - r * 1.12, topY + r * 0.55, 3 * z, 6 * z);
+                ctx.fillRect(pos.x + r * 1.12 - 3 * z, topY + r * 0.55, 3 * z, 6 * z);
+            }
+
+            // name badge
+            const fs = Math.max(9, Math.round(10 * z));
+            ctx.font = `700 ${fs}px Inter, sans-serif`;
+            const label = `${bot.emoji} ${bot.name}`;
+            const badgeW = ctx.measureText(label).width + 16 * Math.max(z, 0.7);
+            const badgeH = fs + 8;
+            const badgeY = topY - 14 * z - badgeH;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.beginPath();
+            ctx.roundRect(pos.x - badgeW / 2, badgeY, badgeW, badgeH, badgeH / 2);
+            ctx.fill();
+            ctx.strokeStyle = bot.color;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, pos.x, badgeY + badgeH / 2 + 0.5);
+            // status dot
+            const dot = bot.host
+                ? (isLiveMode ? (Math.sin(t * 0.01) > 0 ? '#f43f5e' : '#fb7185') : '#64748b')
+                : bot.silent ? '#ef4444' : (bot.state === 'WORKING' ? '#22c55e' : (bot.state === 'RESEARCHING' ? '#38bdf8' : '#f59e0b'));
+            ctx.fillStyle = dot;
+            ctx.beginPath();
+            ctx.arc(pos.x + badgeW / 2 - 1, badgeY + 1, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.textBaseline = 'alphabetic';
+
+            if (bot.bubbleTimer > 0 && bot.bubbleText) {
+                bot.bubbleTimer--;
+                drawSpeechBubble(pos.x, badgeY - 6, bot.bubbleText, bot.color);
+            } else if (typing) {
+                // IT is always typing: animated dots
+                for (let k = 0; k < 3; k++) {
+                    const a = 0.3 + 0.7 * Math.max(0, Math.sin(t * 0.008 - k * 0.8));
+                    ctx.fillStyle = `rgba(74, 222, 128, ${a})`;
+                    ctx.beginPath();
+                    ctx.arc(pos.x - 6 + k * 6, badgeY - 7, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            const hbW = Math.max(badgeW, r * 3, 44);
+            const hbTop = badgeY - 4;
+            const hbBottom = pos.y + r * 0.8;
+            botScreenHitboxes.push({ botId: bot.id, x: pos.x - hbW / 2, y: hbTop, w: hbW, h: Math.max(hbBottom - hbTop, 48), cx: pos.x, cy: (badgeY + pos.y) / 2 });
+        }
+
+        function drawSpeechBubble(cx, bottomY, text, color = '#38bdf8') {
+            const rect = viewRect();
+            const mobile = isMobile();
+            const fs = mobile ? 10.5 : 11.5;
+            const lh = fs + 3.5;
+            ctx.font = `600 ${fs}px Inter, sans-serif`;
+            const maxW = mobile ? Math.min(160, rect.width * 0.46) : 210;
+            const words = String(text).split(' ');
+            let lines = [];
+            let current = '';
+            words.forEach(w => {
+                const test = current ? current + ' ' + w : w;
+                if (ctx.measureText(test).width > maxW - 18 && current) {
+                    lines.push(current);
+                    current = w;
+                } else {
+                    current = test;
+                }
+            });
+            if (current) lines.push(current);
+            const maxLines = mobile ? 4 : 5;
+            if (lines.length > maxLines) {
+                lines = lines.slice(0, maxLines);
+                lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…';
+            }
+            const textW = Math.max(...lines.map(l => ctx.measureText(l).width));
+            const boxW = Math.min(maxW, textW + 18);
+            const boxH = lines.length * lh + 11;
+            const x = Math.max(6, Math.min(rect.width - boxW - 6, cx - boxW / 2));
+            const y = bottomY - boxH - 6;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+            ctx.beginPath();
+            ctx.roundRect(x, y, boxW, boxH, 10);
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+            // tail
+            const tx = Math.max(x + 10, Math.min(x + boxW - 10, cx));
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+            ctx.beginPath();
+            ctx.moveTo(tx - 5, y + boxH - 0.5);
+            ctx.lineTo(tx + 5, y + boxH - 0.5);
+            ctx.lineTo(tx, y + boxH + 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(tx - 5, y + boxH);
+            ctx.lineTo(tx, y + boxH + 6);
+            ctx.lineTo(tx + 5, y + boxH);
+            ctx.stroke();
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            lines.forEach((ln, i) => ctx.fillText(ln, x + 9, y + 6 + fs + i * lh));
+        }
+
+        function updateBots() {
+            BOTS.forEach(bot => {
+                const dx = bot.tx - bot.x;
+                const dy = bot.ty - bot.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 0.03) {
+                    bot.x += (dx / dist) * 0.025;
+                    bot.y += (dy / dist) * 0.025;
+                    if (activeChatBotId !== bot.id && bot.state !== 'CHATTING' && bot.state !== 'RESEARCHING') {
+                        bot.state = 'WALKING';
+                    }
+                } else if (activeChatBotId !== bot.id && bot.bubbleTimer <= 0 && bot.state !== 'WORKING') {
+                    bot.state = 'WORKING';
+                    bot.tx = bot.deskPos.gx;
+                    bot.ty = bot.deskPos.gy;
+                }
+            });
+        }
+
+        // IT Department busy routine: someone always runs to a server rack
+        const IT_RACK_SPOTS = [{ gx: 12.15, gy: 7.3 }, { gx: 12.85, gy: 7.3 }];
+        function itBusyRoutine() {
+            const idle = BOTS.filter(b => b.silent && b.state === 'WORKING' && b.bubbleTimer <= 0);
+            if (idle.length === 0) return;
+            const bot = idle[Math.floor(Math.random() * idle.length)];
+            const spot = IT_RACK_SPOTS[Math.floor(Math.random() * IT_RACK_SPOTS.length)];
+            bot.tx = spot.gx;
+            bot.ty = spot.gy;
+            bot.state = 'FIXING';
+            bot.bubbleText = ['🔧', '⚙️', '💾', '🛠️', '🔌'][Math.floor(Math.random() * 5)];
+            bot.bubbleTimer = 220;
+        }
+
+        let renderErrorShown = false;
+        function animationLoop() {
+            try {
+                if (!isFinite(cam.x) || !isFinite(cam.y) || !isFinite(cam.zoom) || cam.zoom <= 0) resetCamera();
+                updateBots();
+                drawOfficeScene();
+            } catch (e) {
+                console.error('Render error:', e);
+                if (!renderErrorShown) {
+                    renderErrorShown = true;
+                    try { appendCommsLog('⚠️ Render error: ' + (e && e.message ? e.message : e)); } catch {}
+                }
+            }
+            requestAnimationFrame(animationLoop);
+        }
+
+        // Pointer / touch controls: drag to pan, pinch / wheel to zoom, tap a bot
+        const activePointers = new Map();
+        let dragStart = null;
+        let pointerDownPos = null;
+        let pinchDist = 0;
+        let pointerMoved = false;
+
+        canvas.addEventListener('pointerdown', e => {
+            try { canvas.setPointerCapture(e.pointerId); } catch {}
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (activePointers.size === 1) {
+                dragStart = { x: e.clientX - cam.x, y: e.clientY - cam.y };
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+                pointerMoved = false;
+            } else if (activePointers.size === 2) {
+                const [a, b] = [...activePointers.values()];
+                pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+                pointerMoved = true;
+            }
+        });
+
+        canvas.addEventListener('pointermove', e => {
+            if (!activePointers.has(e.pointerId)) return;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (activePointers.size >= 2) {
+                const [a, b] = [...activePointers.values()];
+                const d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (pinchDist > 0) {
+                    const r = canvas.getBoundingClientRect();
+                    zoomAt(d / pinchDist, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+                }
+                pinchDist = d;
+            } else if (dragStart) {
+                if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 8) pointerMoved = true;
+                if (pointerMoved) {
+                    cam.x = e.clientX - dragStart.x;
+                    cam.y = e.clientY - dragStart.y;
+                }
+            }
+        });
+
+        function endPointer(e, cancelled) {
+            if (!activePointers.has(e.pointerId)) return;
+            activePointers.delete(e.pointerId);
+            if (cancelled) pointerMoved = true;
+            if (activePointers.size === 0) {
+                if (!pointerMoved) {
+                    const r = canvas.getBoundingClientRect();
+                    const px = e.clientX - r.left;
+                    const py = e.clientY - r.top;
+                    // Pick the bot whose body/badge center is closest to the tap (bots can overlap)
+                    let best = null, bestD = Infinity;
+                    botScreenHitboxes.forEach(hb => {
+                        if (px >= hb.x && px <= hb.x + hb.w && py >= hb.y && py <= hb.y + hb.h) {
+                            const d = Math.hypot(px - hb.cx, py - hb.cy);
+                            if (d < bestD) { bestD = d; best = hb; }
+                        }
+                    });
+                    if (best) openBotChat(best.botId);
+                }
+                dragStart = null;
+                pinchDist = 0;
+            } else if (activePointers.size === 1) {
+                const [p] = [...activePointers.values()];
+                dragStart = { x: p.x - cam.x, y: p.y - cam.y };
+                pointerDownPos = p;
+                pinchDist = 0;
+            }
+        }
+        canvas.addEventListener('pointerup', e => endPointer(e, false));
+        canvas.addEventListener('pointercancel', e => endPointer(e, true));
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            const r = canvas.getBoundingClientRect();
+            zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top);
+        }, { passive: false });
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(resetCamera, 150);
+        });
+
+        // =========================================================================
+        // 5. FACEBOOK LIVE MODE (Mic shout-outs, owner control panel, OBS mode)
+        // =========================================================================
+        let isLiveMode = false;
+        let lastShoutTs = 0;
+        let firstShoutFetch = true;
+        let shoutShowing = false;
+        const shoutQueue = [];
+        const seenShoutIds = new Set();
+        let isAdminView = false; // turned on only after the server accepts the secret admin key
+
+        function micReact(bot) {
+            const lines = isLiveMode
+                ? (langMode === 'english'
+                    ? ['Comment on our Facebook Live and I\'ll shout you out! 🎙️', 'We\'re LIVE! Drop a comment on FB! 🔴']
+                    : ['Mag-comment ka sa FB Live, ise-shout out kita! 🎙️', 'LIVE tayo ngayon! Comment na sa Facebook! 🔴'])
+                : (langMode === 'english'
+                    ? ['💤 Off air... I only talk when Boss goes LIVE on Facebook!', '🎙️ Mic check... no live show yet!']
+                    : ['💤 Off air pa ako... magsasalita lang ako kapag LIVE si Boss sa Facebook!', '🎙️ Mic test... wala pang live ngayon!']);
+            bot.bubbleText = lines[Math.floor(Math.random() * lines.length)];
+            bot.bubbleTimer = 260;
+        }
+
+        function setLiveUi(live) {
+            const banner = document.getElementById('liveBanner');
+            const adminState = document.getElementById('adminLiveState');
+            if (adminState) adminState.textContent = live ? '🔴 LIVE' : 'OFF AIR';
+            if (live === isLiveMode) return;
+            isLiveMode = live;
+            banner.classList.toggle('hidden', !live);
+            document.getElementById('liveBannerText').textContent = langMode === 'english'
+                ? 'LIVE ON FACEBOOK • Comment to get a shout-out from Mic! 🎙️'
+                : 'LIVE SA FACEBOOK • Mag-comment para ma-shout out ni Mic! 🎙️';
+            const mic = BOTS.find(b => b.id === 'mic');
+            if (live) {
+                appendCommsLog('🔴 LIVE na si Sir Junerie sa Facebook! Si Mic ang magbabasa ng comments.');
+                if (mic) {
+                    mic.bubbleText = langMode === 'english' ? 'Hello Live viewers! Comment and I\'ll shout you out! 🎙️' : 'Hello mga ka-Live! Comment lang kayo, ise-shout out ko kayo! 🎙️';
+                    mic.bubbleTimer = 320;
+                }
+            } else {
+                appendCommsLog('⚫ Tapos na ang Live. Salamat sa lahat ng nanood! 💙');
+                shoutQueue.length = 0;
+            }
+        }
+
+        async function pollLiveStatus() {
+            try {
+                const res = await fetch('/api/live', { cache: 'no-store' });
+                const data = await res.json().catch(() => null);
+                if (data && data.ok) setLiveUi(Boolean(data.live));
+            } catch {}
+        }
+
+        async function pollShoutouts() {
+            if (!isLiveMode) return;
+            try {
+                const res = await fetch(`/api/live/shoutouts?since=${lastShoutTs}&lang=${langMode}`, { cache: 'no-store' });
+                const data = await res.json().catch(() => null);
+                if (!data || !data.ok) return;
+                if (data.live === false) { setLiveUi(false); return; }
+                let items = (data.items || []).filter(i => i && !seenShoutIds.has(i.id));
+                if (firstShoutFetch) items = items.slice(-3); // don't replay old shout-outs on page load
+                firstShoutFetch = false;
+                items.forEach(i => {
+                    seenShoutIds.add(i.id);
+                    shoutQueue.push(i);
+                    lastShoutTs = Math.max(lastShoutTs, i.ts || 0);
+                });
+                if (isAdminView && data.warning) document.getElementById('adminStatus').textContent = '⚠️ ' + data.warning;
+            } catch {}
+        }
+
+        function showNextShout() {
+            if (shoutShowing || shoutQueue.length === 0) return;
+            shoutShowing = true;
+            const item = shoutQueue.shift();
+            const mic = BOTS.find(b => b.id === 'mic');
+            if (mic) {
+                mic.bubbleText = item.text;
+                mic.bubbleTimer = 480;
+            }
+            document.getElementById('shoutName').textContent = item.name;
+            document.getElementById('shoutComment').textContent = item.comment;
+            document.getElementById('shoutText').textContent = item.text;
+            const card = document.getElementById('shoutoutCard');
+            card.classList.remove('hidden', 'shout-in');
+            void card.offsetWidth;
+            card.classList.add('shout-in');
+            appendCommsLog(`🎙️ Mic → ${item.name}: "${item.text}"`);
+            setTimeout(() => {
+                card.classList.add('hidden');
+                shoutShowing = false;
+            }, Math.min(12000, 5500 + item.text.length * 35));
+        }
+
+        function adminPin() {
+            return document.getElementById('adminPin').value.trim();
+        }
+
+        async function adminSetLive(live) {
+            const status = document.getElementById('adminStatus');
+            status.textContent = 'Sandali...';
+            try {
+                const res = await fetch('/api/live', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: adminPin(), live, videoId: document.getElementById('adminVideoId').value.trim() })
+                });
+                const data = await res.json().catch(() => null);
+                if (data && data.ok) {
+                    status.textContent = live ? '✅ LIVE mode ON — binabasa na ni Mic ang comments sa FB Live.' : '✅ LIVE mode OFF — balik sa normal na AI.';
+                    firstShoutFetch = !live ? true : firstShoutFetch;
+                    setLiveUi(Boolean(data.live));
+                } else {
+                    status.textContent = '❌ ' + (data?.error || 'Hindi gumana.');
+                }
+            } catch {
+                status.textContent = '❌ Hindi maabot ang server.';
+            }
+        }
+
+        async function adminTestComment() {
+            const status = document.getElementById('adminStatus');
+            const msg = document.getElementById('adminTestMsg').value.trim() || 'Hello Mic! Shout out naman!';
+            status.textContent = 'Sinusulat ni Mic ang shout-out...';
+            try {
+                const res = await fetch('/api/live/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: adminPin(), name: 'Tester', message: msg, langMode })
+                });
+                const data = await res.json().catch(() => null);
+                if (data && data.ok) {
+                    status.textContent = '✅ Test shout-out ginawa! Lalabas sa ilang segundo (kapag LIVE mode ON).';
+                    document.getElementById('adminTestMsg').value = '';
+                } else {
+                    status.textContent = '❌ ' + (data?.error || 'Hindi gumana.');
+                }
+            } catch {
+                status.textContent = '❌ Hindi maabot ang server.';
+            }
+        }
+
+        // ---- Boss Authority (admin): facts, blocked topics, reports, memory ----
+        const BOT_NAME = id => (BOTS.find(b => b.id === id) || {}).name || id;
+        function bossEl(tag, cls, text) { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
+        function bossBtn(label, cls, fn) { const b = bossEl('button', cls, label); b.type = 'button'; b.onclick = fn; return b; }
+        async function bossCall(action, extra) {
+            const panel = document.getElementById('bossPanel');
+            try {
+                const res = await fetch('/api/boss', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: adminPin(), action, ...(extra || {}) })
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!d.ok) { alert('⚠️ ' + (d.error || 'Error')); return; }
+                panel.classList.remove('hidden');
+                renderBoss(d);
+            } catch { alert('⚠️ Hindi maabot ang server.'); }
+        }
+        function bossAdd(action, inputId) {
+            const input = document.getElementById(inputId);
+            const text = input.value.trim();
+            if (!text) return;
+            bossCall(action, { text }).then(() => { input.value = ''; });
+        }
+        function bossAddKeyword() {
+            const k = document.getElementById('bossKwInput'), r = document.getElementById('bossKwReply');
+            if (!k.value.trim() || !r.value.trim()) { alert('Ilagay ang keyword at ang sagot.'); return; }
+            bossCall('addKeyword', { keyword: k.value.trim(), reply: r.value.trim() }).then(() => { k.value = ''; r.value = ''; });
+        }
+        function renderBoss(d) {
+            const kws = document.getElementById('bossKeywords');
+            kws.innerHTML = '';
+            if (!(d.keywords || []).length) kws.appendChild(bossEl('div', 'text-slate-500', 'Wala pang keyword.'));
+            (d.keywords || []).forEach(k => {
+                const row = bossEl('div', 'flex gap-1.5 items-start bg-slate-900/70 rounded-lg p-1.5');
+                const txt = bossEl('div', 'flex-1');
+                txt.appendChild(bossEl('div', 'font-bold text-violet-200', '"' + k.keyword + '"'));
+                txt.appendChild(bossEl('div', 'text-slate-300', '→ ' + k.reply));
+                row.appendChild(txt);
+                row.appendChild(bossBtn('✕', 'px-1.5 text-rose-300 hover:text-rose-200', () => bossCall('delKeyword', { id: k.id })));
+                kws.appendChild(row);
+            });
+            const facts = document.getElementById('bossFacts');
+            facts.innerHTML = '';
+            if (!d.facts.length) facts.appendChild(bossEl('div', 'text-slate-500', 'Wala pang fact.'));
+            d.facts.forEach(f => {
+                const row = bossEl('div', 'flex gap-1.5 items-start bg-slate-900/70 rounded-lg p-1.5');
+                row.appendChild(bossEl('div', 'flex-1 text-slate-200', f.text));
+                row.appendChild(bossBtn('✕', 'px-1.5 text-rose-300 hover:text-rose-200', () => bossCall('delFact', { id: f.id })));
+                facts.appendChild(row);
+            });
+            const topics = document.getElementById('bossTopics');
+            topics.innerHTML = '';
+            if (!d.topics.length) topics.appendChild(bossEl('div', 'text-slate-500', 'Walang bawal na paksa.'));
+            d.topics.forEach(t => {
+                const chip = bossEl('span', 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-900/60 border border-rose-400/30');
+                chip.appendChild(bossEl('span', '', t.text));
+                chip.appendChild(bossBtn('✕', 'text-rose-200', () => bossCall('delTopic', { id: t.id })));
+                topics.appendChild(chip);
+            });
+            const reports = document.getElementById('bossReports');
+            reports.innerHTML = '';
+            if (!d.reports.length) reports.appendChild(bossEl('div', 'text-slate-500', 'Walang report.'));
+            d.reports.forEach(r => {
+                const card = bossEl('div', 'bg-slate-900/70 rounded-lg p-2 space-y-1');
+                card.appendChild(bossEl('div', 'text-[10px] text-slate-400', `${BOT_NAME(r.botId)} • ${new Date(r.ts).toLocaleString('en-PH')}`));
+                if (r.q) card.appendChild(bossEl('div', 'text-slate-300', 'Tanong: ' + r.q));
+                card.appendChild(bossEl('div', 'text-rose-200', 'Sagot: ' + r.a));
+                if (r.note) card.appendChild(bossEl('div', 'text-amber-200', 'Sabi ng bisita: ' + r.note));
+                const actions = bossEl('div', 'flex gap-1.5');
+                actions.appendChild(bossBtn('📌 Itama (gawing fact)', 'px-2 py-0.5 rounded bg-amber-700 hover:bg-amber-600', () => {
+                    const box = document.getElementById('bossFactInput');
+                    box.value = r.q ? `Tungkol sa "${r.q.slice(0, 80)}": ` : '';
+                    box.focus();
+                }));
+                actions.appendChild(bossBtn('✕', 'px-2 py-0.5 rounded bg-white/10 hover:bg-white/20', () => bossCall('delReport', { id: r.id })));
+                card.appendChild(actions);
+                reports.appendChild(card);
+            });
+            const mems = document.getElementById('bossMemories');
+            mems.innerHTML = '';
+            if (!d.memories.length) mems.appendChild(bossEl('div', 'text-slate-500', 'Walang naka-save na usapan.'));
+            d.memories.forEach(m => {
+                const row = bossEl('div', 'flex gap-1.5 items-start bg-slate-900/70 rounded-lg p-1.5');
+                const txt = bossEl('div', 'flex-1');
+                txt.appendChild(bossEl('div', 'text-[10px] text-slate-400', BOT_NAME(m.botId)));
+                txt.appendChild(bossEl('div', 'text-slate-200', 'Q: ' + m.q));
+                if (m.a) txt.appendChild(bossEl('div', 'text-slate-400', 'A: ' + m.a));
+                row.appendChild(txt);
+                row.appendChild(bossBtn('🗑', 'px-1.5 hover:text-rose-300', () => { if (confirm('Burahin ang usapang ito sa memory?')) bossCall('delMemory', { id: m.id }); }));
+                mems.appendChild(row);
+            });
+        }
+
+        // ---- Follower goal: progress bar + Dex & Zara cheer it on ----
+        let currentGoal = null, goalChikaTurn = 0, lastGoalFollowers = null;
+        function renderGoal(g) {
+            const bar = document.getElementById('goalBar');
+            if (!bar) return;
+            if (!g || !g.goal) { bar.classList.add('hidden'); return; }
+            const known = g.followers != null;
+            const pct = known ? Math.min(100, Math.round((g.followers / g.goal) * 100)) : 0;
+            document.getElementById('goalText').textContent = known
+                ? `${g.followers.toLocaleString()} / ${g.goal.toLocaleString()} ${g.label}`
+                : `Goal: ${g.goal.toLocaleString()} ${g.label}`;
+            document.getElementById('goalPct').textContent = !known ? '' : (g.reached ? '🎉 ABOT NA!' : `${pct}%`);
+            document.getElementById('goalFill').style.width = pct + '%';
+            bar.classList.remove('hidden');
+        }
+        function botSay(id, text) {
+            const bot = BOTS.find(b => b.id === id);
+            if (!bot) return;
+            bot.bubbleText = text; bot.bubbleTimer = 360;
+            appendCommsLog(`${bot.emoji} ${bot.name}: "${text}"`);
+        }
+        async function pollGoal() {
+            try {
+                const res = await fetch('/api/fb/goal', { cache: 'no-store' });
+                const d = await res.json().catch(() => null);
+                currentGoal = d && d.ok ? d.goal : null;
+                renderGoal(currentGoal);
+                if (currentGoal && lastGoalFollowers != null && currentGoal.followers > lastGoalFollowers) {
+                    const gained = currentGoal.followers - lastGoalFollowers;
+                    botSay('dex', `Boss! May ${gained} bagong ${currentGoal.label}! ${currentGoal.followers} na tayo! 🎉`);
+                }
+                if (currentGoal) lastGoalFollowers = currentGoal.followers;
+            } catch {}
+        }
+        function goalChika() {
+            const g = currentGoal;
+            if (!g || g.followers == null || (typeof activeChatBotId !== "undefined" && activeChatBotId)) return;
+            goalChikaTurn++;
+            if (g.reached) {
+                botSay(goalChikaTurn % 2 ? 'dex' : 'zara', `NAABOT NA NATIN ang ${g.goal} ${g.label}! Salamat sa inyong lahat! 🎉🎉`);
+                return;
+            }
+            const dexLines = [
+                `Update sa goal: ${g.followers} na tayo! ${g.left} na lang para sa ${g.goal} ${g.label}! 🎯`,
+                `Uy, kayong mga nanonood! I-follow niyo na ang Page, ${g.left} na lang tayo sa goal! 🔥`,
+                `Zara, ${Math.round(g.followers / g.goal * 100)}% na tayo sa goal! Kaya natin 'to! 💪`
+            ];
+            const zaraLines = [
+                `Paalala lang po: ${g.goal} ${g.label} ang goal ng Page. Pindutin ang 👍 Follow sa itaas! 😊`,
+                `Dex, kapag umabot tayo ng ${g.goal}, magpa-party ba ang office? 🎉`,
+                `${g.left} na lang! Bawat follow, malaking tulong kay Sir Junerie. 💙`
+            ];
+            const useDex = goalChikaTurn % 2 === 1;
+            const pool = useDex ? dexLines : zaraLines;
+            botSay(useDex ? 'dex' : 'zara', pool[Math.floor(Math.random() * pool.length)]);
+        }
+        async function adminSetGoal() {
+            const out = document.getElementById('adminFbOut');
+            out.textContent = 'Sine-save ang goal...';
+            try {
+                const res = await fetch('/api/fb/goal', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: adminPin(), goal: document.getElementById('adminGoal').value, label: document.getElementById('adminGoalLabel').value })
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!d.ok) { out.textContent = '⚠️ ' + (d.error || 'Error'); return; }
+                currentGoal = d.goal; renderGoal(currentGoal);
+                out.textContent = !d.goal ? '✅ Tinanggal ang goal.'
+                    : d.goal.followers != null ? `✅ Goal: ${d.goal.goal} ${d.goal.label}. Ngayon: ${d.goal.followers}`
+                    : `⚠️ Na-save ang goal (${d.goal.goal}), pero hindi makuha ang followers: ${d.goal.error || 'unknown'}`;
+                if (d.goal) setTimeout(goalChika, 1500);
+            } catch { out.textContent = '⚠️ Hindi maabot ang server.'; }
+        }
+
+        // ---- Follow button: opens the FB Page; Mic says thanks ----
+        function onFollowClick() {
+            try {
+                const mic = BOTS.find(b => b.id === 'mic');
+                const lines = ['Salamat sa pag-follow, idol! 🎙️ Kita-kits sa next Live!', 'Uy, bagong follower! Welcome sa AI Office family! 🎉', 'Yan ang gusto ko! I-follow mo kami, ishe-shout out ka namin sa Live! 🔴'];
+                const text = lines[Math.floor(Math.random() * lines.length)];
+                if (mic) { mic.bubbleText = text; mic.bubbleTimer = 360; appendCommsLog(`${mic.emoji} ${mic.name}: "${text}"`); }
+            } catch (e) {}
+        }
+
+        // ---- Dex & Zara: FB Page comment/Messenger team ----
+        let fbLast = null;
+        async function pollFbActivity() {
+            try {
+                const res = await fetch('/api/fb/activity', { cache: 'no-store' });
+                const d = await res.json().catch(() => null);
+                if (!d || !d.ok) return;
+                if (fbLast && fbLast.date === d.date) {
+                    const newC = d.comments - fbLast.comments, newM = d.messages - fbLast.messages;
+                    const verb = d.mode === 'auto' ? 'sinagot' : 'nag-draft ng sagot sa';
+                    const say = (id, text) => {
+                        const bot = BOTS.find(b => b.id === id);
+                        if (!bot) return;
+                        bot.bubbleText = text; bot.bubbleTimer = 360;
+                        appendCommsLog(`${bot.emoji} ${bot.name}: "${text}"`);
+                    };
+                    if (newC > 0) say('dex', `Boss! ${verb} ko ang ${newC} bagong comment sa FB Page! 💬 Total ngayong araw: ${d.comments}`);
+                    if (newM > 0) setTimeout(() => say('zara', `May ${newM} bagong message sa Page, ${verb} ko na! 📩`), newC > 0 ? 4000 : 0);
+                }
+                fbLast = d;
+            } catch {}
+        }
+
+        async function adminFb(action, reset) {
+            const out = document.getElementById('adminFbOut');
+            out.textContent = 'Sandali...';
+            try {
+                const res = await fetch('/api/fb/' + action, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: adminPin(), reset: !!reset })
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!d.ok) { out.textContent = '⚠️ ' + (d.error || d.reason || 'Error'); return; }
+                out.innerHTML = '';
+                const line = (html) => { const el = document.createElement('div'); el.textContent = html; out.appendChild(el); return el; };
+                if (action === 'run') {
+                    line(d.reason ? `ℹ️ ${d.reason}` : `✅ Page: ${d.page || '?'} • Mode: ${d.mode} • Posts: ${d.posts} • Comments na nakita: ${d.checked} • ${d.mode === 'auto' ? 'na-post' : 'na-draft'}: ${d.mode === 'auto' ? d.posted : d.drafted}`);
+                    (d.notes || []).forEach(n => { const el = line('• ' + n); el.className = 'text-slate-400'; });
+                    return;
+                }
+                line(`Mode: ${d.mode.toUpperCase()} • Natitirang AI ngayong araw: ${d.budgetLeft}`);
+                if (!d.drafts.length) line('Wala pang draft.');
+                d.drafts.forEach(x => {
+                    const el = line(`${x.kind === 'message' ? '📩' : '💬'} "${x.from}"\n➜ ${x.reply}`);
+                    el.className = 'bg-slate-900/70 rounded-lg p-2 whitespace-pre-line';
+                });
+            } catch { out.textContent = '⚠️ Hindi maabot ang server.'; }
+        }
+
+        function initLiveMode() {
+            const params = new URLSearchParams(location.search);
+            if (params.has('obs')) document.body.classList.add('obs-mode');
+            // Admin panel: #admin=<secret ADMIN_KEY> or ?admin=<secret ADMIN_KEY>. Checked via POST by the server.
+            const hashParams = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+            let adminKey = hashParams.get('admin');
+            if (adminKey === null) adminKey = params.get('admin');
+            try { sessionStorage.removeItem('hq_admin_pin'); } catch {}
+            try { if (adminKey === null) adminKey = sessionStorage.getItem('hq_admin_key'); } catch {}
+            if (params.has('admin') || hashParams.has('admin')) {
+                // hide the secret from the address bar (screenshots, screen sharing, history)
+                const keep = params.has('obs') ? '?obs' : '';
+                history.replaceState(null, '', location.pathname + keep);
+            }
+            if (adminKey !== null) {
+                fetch('/api/admin/check', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: adminKey }),
+                    cache: 'no-store'
+                })
+                    .then(r => r.json().catch(() => ({})))
+                    .then(d => {
+                        if (!d.ok) { try { sessionStorage.removeItem('hq_admin_key'); } catch {} return; }
+                        isAdminView = true;
+                        try { sessionStorage.setItem('hq_admin_key', adminKey); } catch {}
+                        document.getElementById('liveAdminPanel').classList.remove('hidden');
+                        if (d.warnings && d.warnings.length) document.getElementById('adminStatus').textContent = '⚠️ ' + d.warnings.join(' ');
+                    })
+                    .catch(() => {});
+            }
+            pollLiveStatus();
+            setInterval(pollLiveStatus, 15000);
+            setInterval(pollShoutouts, 5000);
+            setInterval(showNextShout, 1000);
+            pollFbActivity();
+            setInterval(pollFbActivity, 120000);
+            pollGoal();
+            setInterval(pollGoal, 5 * 60 * 1000);
+            setTimeout(goalChika, 25000);
+            setInterval(goalChika, 4 * 60 * 1000);
+        }
+
+        let appStarted = false;
+        function startApp() {
+            if (appStarted) return;
+            appStarted = true;
+            const safe = (fn) => { try { fn(); } catch (e) { console.error(e); } };
+            safe(initLiveMode);
+            safe(resizeCanvas);
+            safe(animationLoop);
+            safe(loadChatMemory);
+            safe(renderRosterPills);
+            safe(checkServerAiStatus);
+            setTimeout(fetchMemoryChika, 4000);
+            setInterval(fetchMemoryChika, 45000);
+            setTimeout(fetchBotTask, 8000);
+            setInterval(fetchBotTask, 60000);
+
+            // Trigger initial chika shortly after load & periodically when idle
+            scheduleNextBanter(2500);
+            setInterval(itBusyRoutine, 6500);
+
+        }
+        // Start as soon as the page is parsed (don't wait for fonts/CDN), with onload as backup
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startApp);
+        } else {
+            startApp();
+        }
+        window.addEventListener('load', () => { startApp(); resizeCanvas(); resetCamera(); });
+    </script>
+</body>
+</html>

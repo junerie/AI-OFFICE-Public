@@ -1,0 +1,1 @@
+{"name":"ai-office","private":true,"scripts":{"deploy":"npx wrangler deploy","dev":"npx wrangler dev","test":"node --test"},"type":"module"}
