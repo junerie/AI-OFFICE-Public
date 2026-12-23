@@ -21,6 +21,12 @@ GROQ_MODEL=
 GROQ_FALLBACK_MODEL=
 GROQ_SEARCH_MODEL=
 WEB_SEARCH=
+# Scans: RSS news + Qwen sa Workers AI (pangunahing provider) (binding "AI" sa wrangler.jsonc, walang key)
+QWEN_MODEL=
+# Max Qwen scans kada araw (default 12; 0 = off)
+# SCAN_GEMINI=on para ibalik ang Gemini search sa scans (default off: RSS + Qwen)
+SCAN_GEMINI=
+QWEN_DAILY_SCAN_LIMIT=
 
 # Opsyon: Facebook Page / Messenger (Dex at Zara)
 FB_PAGE_TOKEN=
@@ -36,6 +42,20 @@ FB_COMMENTS=
 FB_MESSENGER=
 PAGE_ABOUT=
 
+# Opsyon: Instagram comments (Dex at Zara bilang @agentic.office)
+# Instagram app ID/secret galing sa Meta app > Instagram > API setup with Instagram login.
+# Redirect: https://<worker mo>/api/ig/callback ; webhook: https://<worker mo>/api/ig/webhook
+# IG_LOGIN=facebook para gamitin ang FB_PAGE_TOKEN (Facebook login) imbes na Connect
+IG_LOGIN=
+IG_APP_ID=
+IG_APP_SECRET=
+IG_VERIFY_TOKEN=
+IG_BOT_MODE=
+IG_POLL=
+IG_COMMENTS=
+IG_MAX_REPLIES=
+IG_LOOKBACK_HOURS=
+
 # Opsyon: admin, origins, limits
 ADMIN_KEY=
 ALLOWED_ORIGINS=
@@ -45,3 +65,12 @@ RATE_LIMIT_RPM=
 # Team trend queue (Luna/Zara -> Muse): long random secret (24+ chars).
 # Same value goes to Cloudflare Secrets and to Muse. Leave empty to keep the queue off.
 TEAM_API_KEY=
+
+# Opsyon: TikTok (si Muse ang mag-a-upload ng video bilang DRAFT sa TikTok inbox mo).
+# Galing sa app mo sa developers.tiktok.com (Login Kit + Content Posting API, scope video.upload).
+# Redirect URI sa TikTok app: https://<worker mo>/api/tiktok/callback
+TIKTOK_CLIENT_KEY=
+TIKTOK_CLIENT_SECRET=
+# TIKTOK_REDIRECT_URI=
+# Max drafts kada araw (default 5)
+TIKTOK_DAILY_UPLOAD_LIMIT=

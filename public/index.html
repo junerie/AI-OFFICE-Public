@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sir Junerie's AI Agent Office HQ — Live Fanpage</title>
+    <title>AI Agent Office HQ — Fanpage</title>
+    <link rel="icon" type="image/png" href="/icon.png">
+    <link rel="apple-touch-icon" href="/icon.png">
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -12,8 +14,137 @@
         body.obs-mode header, body.obs-mode #zoomControls { display: none !important; }
         @keyframes shoutIn { from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
         .shout-in { animation: shoutIn 0.35s ease-out; }
+        /* Admin Dashboard (owner only). One set of tokens for every tab. */
+        #liveAdminPanel {
+            --ad-bg: #0b1120; --ad-surface: #121a2c; --ad-field: #0d1424; --ad-line: rgba(148,163,184,.18);
+            --ad-text: #e2e8f0; --ad-muted: #94a3b8; --ad-accent: #0369a1; --ad-accent-hover: #075985;
+            --ad-ok: #34d399; --ad-warn: #fbbf24; --ad-error: #fb7185; --ad-off: #64748b;
+            color-scheme: dark; width: min(94vw, 27rem); max-height: 86vh; flex-direction: column; overflow: hidden;
+            background: var(--ad-bg); color: var(--ad-text); border: 1px solid var(--ad-line); border-radius: 1rem;
+            font-size: 12px; line-height: 1.45; box-shadow: 0 20px 50px rgba(0,0,0,.5);
+        }
+        #liveAdminPanel:not(.hidden) { display: flex; }
+        #liveAdminPanel :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+        #liveAdminPanel h2, #liveAdminPanel h3, #liveAdminPanel h4 { margin: 0; }
+        /* top bar */
+        .adm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .65rem .75rem; border-bottom: 1px solid var(--ad-line); background: var(--ad-surface); }
+        .adm-brand { font-weight: 800; font-size: 14px; }
+        .adm-live { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ad-muted); border: 1px solid var(--ad-line); border-radius: 999px; padding: .15rem .6rem; }
+        .adm-x { width: 2.25rem; height: 2.25rem; border-radius: .55rem; border: 1px solid var(--ad-line); font-weight: 700; }
+        .adm-x:hover { background: rgba(255,255,255,.1); }
+        .adm-head-end { display: flex; align-items: center; gap: .5rem; }
+        .adm-pin { order: 3; width: 100%; }
+        /* navigation + content */
+        .adm-main { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+        .adm-tabs { display: flex; gap: .25rem; overflow-x: auto; padding: .5rem .75rem; border-bottom: 1px solid var(--ad-line); flex-shrink: 0; }
+        .adm-tab { display: flex; align-items: center; gap: .55rem; min-height: 2.25rem; padding: 0 .75rem; border-radius: .55rem; font-weight: 600; white-space: nowrap; color: #cbd5e1; text-align: left; }
+        .adm-tab:hover { background: rgba(255,255,255,.07); }
+        .adm-tab.active { background: var(--ad-accent); color: #fff; }
+        .adm-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .75rem; }
+        .adm-pane { display: flex; flex-direction: column; gap: .75rem; }
+        .adm-pane[hidden] { display: none; }
+        .adm-pagehead { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+        .adm-pagehead h2 { font-size: 15px; font-weight: 800; }
+        .adm-meta { color: var(--ad-muted); font-size: 11px; margin-top: .15rem; }
+        .adm-group { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ad-muted); grid-column: 1 / -1; }
+        /* cards, buttons, fields */
+        .adm-panel { background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: .75rem; padding: .8rem; display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+        .adm-panel h3 { font-weight: 700; font-size: 13px; }
+        .adm-btn, .adm-btn2, .cfg-reset { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.25rem; padding: 0 .85rem; border-radius: .55rem; font-weight: 700; white-space: nowrap; }
+        .adm-btn { background: var(--ad-accent); color: #fff; }
+        .adm-btn:hover { background: var(--ad-accent-hover); }
+        .adm-btn.go { background: #be123c; } .adm-btn.go:hover { background: #9f1239; }
+        .adm-btn2, .cfg-reset { border: 1px solid var(--ad-line); background: rgba(255,255,255,.04); }
+        .adm-btn2:hover, .cfg-reset:hover { background: rgba(255,255,255,.1); }
+        .adm-btn:disabled, .cfg-reset:disabled { opacity: .6; cursor: wait; }
+        .adm-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .adm-btns > * { flex: 1 1 8rem; }
+        .adm-inline { display: flex; gap: .5rem; }
+        .adm-inline > .cfg-field { flex: 1; min-width: 0; }
+        .cfg-field { width: 100%; min-height: 2.25rem; background: var(--ad-field); border: 1px solid var(--ad-line); border-radius: .55rem; padding: .45rem .65rem; color: var(--ad-text); font-size: 16px; line-height: 1.45; outline: none; user-select: text; }
+        .cfg-field:focus { border-color: #38bdf8; }
+        textarea.cfg-field { resize: vertical; }
+        .cfg-label { font-size: 11px; color: var(--ad-muted); margin-bottom: .2rem; }
+        .cfg-check { display: flex; align-items: center; gap: .5rem; min-height: 1.75rem; cursor: pointer; }
+        .cfg-check input { width: 1rem; height: 1rem; accent-color: #10b981; }
+        /* status tab */
+        .adm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+        .adm-stat { background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: .75rem; padding: .5rem .65rem; }
+        .adm-stat b { display: block; font-size: 20px; line-height: 1.2; }
+        .adm-stat span { font-size: 10.5px; color: var(--ad-muted); }
+        .adm-stat.ok b { color: var(--ad-ok); } .adm-stat.warn b { color: var(--ad-warn); } .adm-stat.error b { color: var(--ad-error); }
+        .adm-problems { border: 1px solid rgba(251,113,133,.35); background: rgba(244,63,94,.08); border-radius: .75rem; padding: .65rem .8rem; margin-bottom: .5rem; font-weight: 700; }
+        .adm-problems.ok { border-color: rgba(52,211,153,.35); background: rgba(16,185,129,.08); color: #a7f3d0; }
+        .adm-problems ul { margin: .25rem 0 0; font-weight: 400; }
+        .adm-problems li { margin-left: 1rem; list-style: disc; overflow-wrap: anywhere; }
+        .adm-bots { display: grid; grid-template-columns: 1fr; gap: .6rem; }
+        .adm-card { background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: .75rem; padding: .75rem .85rem; display: flex; flex-direction: column; gap: .3rem; }
+        .adm-card.error { border-color: rgba(251,113,133,.5); } .adm-card.warn { border-color: rgba(251,191,36,.45); }
+        .adm-card.off { opacity: .8; }
+        .adm-card-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 700; font-size: 13px; }
+        .adm-badge { font-size: 10px; font-weight: 700; padding: .1rem .55rem; border-radius: 999px; white-space: nowrap; }
+        .adm-badge.ok { background: rgba(52,211,153,.16); color: #6ee7b7; } .adm-badge.warn { background: rgba(251,191,36,.16); color: #fcd34d; }
+        .adm-badge.error { background: rgba(251,113,133,.16); color: #fda4af; } .adm-badge.off { background: rgba(100,116,139,.25); color: #cbd5e1; }
+        .adm-task { color: var(--ad-muted); font-size: 11px; }
+        .adm-times { font-size: 11px; border-top: 1px solid var(--ad-line); padding-top: .35rem; }
+        .adm-detail { color: var(--ad-muted); font-size: 11px; }
+        .adm-problem { color: #fda4af; background: rgba(244,63,94,.1); border-radius: .45rem; padding: .35rem .5rem; margin-top: auto; overflow-wrap: anywhere; font-size: 11px; }
+        .adm-card.warn .adm-problem { color: #fcd34d; background: rgba(245,158,11,.1); }
+        .adm-card.off .adm-problem { color: #cbd5e1; background: rgba(100,116,139,.15); }
+        /* bots tab */
+        .bots-grid { display: grid; grid-template-columns: 1fr; gap: .6rem; }
+        /* color choices shown on the card itself: no popup, nothing to confirm but I-save */
+        .bots-colors { display: grid; grid-template-columns: repeat(8, 1fr); gap: .35rem; max-width: 18rem; }
+        .bots-colors input { appearance: none; -webkit-appearance: none; width: 100%; aspect-ratio: 1; margin: 0; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
+        .bots-colors input:checked { border-color: #fff; box-shadow: 0 0 0 2px var(--ad-accent) inset; }
+        .adm-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 999px; margin-right: .45rem; }
+        /* bot tasks tab: bot list + one editor at a time */
+        .cfg-layout { display: flex; flex-direction: column; gap: .6rem; }
+        .cfg-list { display: flex; gap: .25rem; overflow-x: auto; flex-shrink: 0; }
+        .cfg-item { min-height: 2.25rem; padding: 0 .7rem; border-radius: .55rem; text-align: left; white-space: nowrap; font-weight: 600; border: 1px solid var(--ad-line); }
+        .cfg-item:hover { background: rgba(255,255,255,.07); }
+        .cfg-item.active { background: var(--ad-accent); border-color: var(--ad-accent); color: #fff; }
+        .cfg-editor { min-width: 0; }
+        .cfg-editor[hidden] { display: none; }
+        .cfg-title { font-weight: 800; font-size: 15px; }
+        .cfg-sec { background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: .75rem; padding: .8rem; margin-top: .6rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+        .cfg-sec h4 { font-weight: 700; font-size: 13px; }
+        .bots-grid .cfg-sec { margin-top: 0; }
+        .cfg-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .75rem; }
+        .cfg-sec .cfg-actions { margin-top: auto; padding-top: .25rem; }
+        .cfg-msg { font-size: 11px; color: var(--ad-muted); }
+        #adminOpenBtn { position: absolute; z-index: 40; right: .5rem; bottom: 6.5rem; padding: .45rem .75rem; border-radius: .75rem; background: #be123c; color: #fff; font-size: 12px; font-weight: 700; }
+        #adminOpenBtn.hidden { display: none; }
+        @media (min-width: 640px) { .cfg-field { font-size: 12.5px; } }
+        /* PC / laptop: full screen, with the tabs as a sidebar */
+        @media (min-width: 1024px) {
+            #liveAdminPanel:not(.hidden) { position: fixed; inset: 0; z-index: 45; width: 100%; max-height: none; border: 0; border-radius: 0; font-size: 13px; }
+            .adm-head { flex-wrap: nowrap; padding: .7rem 1.25rem; }
+            .adm-brand { font-size: 16px; }
+            .adm-pin { order: 0; width: 16rem; margin-left: auto; }
+            .adm-main { flex-direction: row; }
+            .adm-tabs { flex-direction: column; width: 13rem; padding: 1rem .75rem; border-bottom: 0; border-right: 1px solid var(--ad-line); overflow: visible; }
+            .adm-body { padding: 1.25rem 1.75rem 2rem; }
+            .adm-pane { max-width: 80rem; margin: 0 auto; gap: 1rem; }
+            .adm-pagehead h2 { font-size: 18px; }
+            .adm-meta, .adm-task, .adm-times, .adm-detail, .adm-problem, .cfg-label, .cfg-msg { font-size: 12px; }
+            .adm-stats { gap: .75rem; }
+            .adm-bots { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: .75rem; }
+            .adm-narrow { max-width: 40rem; }
+            .adm-social { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+            .adm-social > .adm-pagehead { grid-column: 1 / -1; }
+            #liveAdminPanel #adminFbOut, #liveAdminPanel #adminIgOut { max-height: none; }
+            #liveAdminPanel #bossPanel:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: start; }
+            .bots-grid { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .75rem; }
+            .cfg-layout { flex-direction: row; align-items: flex-start; gap: 1.25rem; }
+            .cfg-list { flex-direction: column; width: 12rem; overflow: visible; position: sticky; top: 0; }
+            .cfg-editors { flex: 1; min-width: 0; max-width: 56rem; }
+        }
+        #liveAdminPanel #bossPanel.hidden { display: none; }
+        #liveAdminPanel #bossPanel > * { margin: 0; }
+        @media (max-width: 1023px) { #liveAdminPanel #bossPanel:not(.hidden) { display: flex; flex-direction: column; gap: .75rem; } }
         body {
-            background-color: #0f172a;
+            background-color: #1f2430;
             color: #e2e8f0;
             overflow: hidden;
             user-select: none;
@@ -65,6 +196,24 @@
             0%, 80%, 100% { transform: scale(0.3); opacity: 0.4; }
             40% { transform: scale(1); opacity: 1; }
         }
+        .about-btn { display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); }
+        .about-btn:hover { background: rgba(255,255,255,.12); }
+        .about-label { display: none; }
+        @media (min-width: 640px) { .about-label { display: inline; } }
+        /* Phones: the small "👀" badge gives its room to the About button so the title is not cut */
+        @media (max-width: 639px) { #hqTitleBadge + span { display: none; } }
+        .about-dialog { width: min(440px, calc(100vw - 24px)); max-height: 85vh; padding: 0; overflow-y: auto; color: #e2e8f0; background: #0f172a; border: 1px solid rgba(125,211,252,.25); border-radius: 18px; }
+        .about-dialog::backdrop { background: rgba(2,6,23,.75); }
+        .about-body { padding: 18px; font-size: 14px; line-height: 1.55; user-select: text; }
+        .about-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .about-head img { border-radius: 10px; }
+        .about-head h2 { flex: 1; font-size: 18px; font-weight: 800; color: #fff; }
+        .about-close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); color: #cbd5e1; }
+        .about-body h3 { margin: 14px 0 4px; font-weight: 700; color: #7dd3fc; }
+        .about-body ul { padding-left: 18px; list-style: disc; }
+        .about-note { margin-top: 14px; font-size: 12px; color: #fcd34d; }
+        .about-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+        .about-links a { color: #7dd3fc; text-decoration: underline; }
     </style>
 </head>
 <body class="w-screen flex flex-col relative" style="height:100vh;height:100dvh">
@@ -74,14 +223,12 @@
         <div class="flex items-center justify-between gap-2">
             <!-- Brand & Visitor Counter -->
             <div class="flex items-center gap-2 min-w-0">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 border border-cyan-200/30 text-base sm:text-lg">
-                    🏢
-                </div>
+                <img src="/icon.png" alt="AI Office app icon" width="36" height="36" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl">
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2">
                         <h1 id="hqTitleBadge" class="text-[13px] sm:text-base font-extrabold tracking-tight text-white truncate" title="Sir Junerie's AI Office HQ">
-                            <span class="sm:hidden">JUNERIE AI HQ</span>
-                            <span class="hidden sm:inline">SIR JUNERIE'S AI OFFICE HQ</span>
+                            <span class="sm:hidden">AI OFFICE HQ</span>
+                            <span class="hidden sm:inline">AI OFFICE HQ</span>
                         </h1>
                         <span class="shrink-0 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/35 flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
@@ -97,12 +244,8 @@
                 <a href="https://www.facebook.com/profile.php?id=61597202523057" target="_blank" rel="noopener" onclick="onFollowClick()" id="followPageBtn" class="h-8 px-2.5 sm:px-3 rounded-xl text-xs font-bold bg-[#1877F2] hover:bg-[#166FE5] active:scale-95 text-white flex items-center gap-1 transition shadow-sm shadow-blue-900/40" title="I-follow ang Facebook Page ng AI Office">
                     <span aria-hidden="true">👍</span><span>Follow</span>
                 </a>
-                <button onclick="toggleLanguageMode()" id="langToggleBtn" class="h-8 px-2 sm:px-2.5 rounded-xl text-[11px] font-mono font-semibold bg-white/5 hover:bg-white/10 border border-white/15 text-cyan-300 transition flex items-center gap-1" title="Switch Banter Language">
-                    <span id="langFlag">🇵🇭</span><span id="langLabel" class="hidden sm:inline">TAGLISH</span>
-                </button>
-                <button onclick="triggerAutonomousBanter(true)" class="h-8 px-2.5 sm:px-3 rounded-xl text-xs font-semibold bg-gradient-to-r from-fuchsia-600/30 to-indigo-600/30 hover:from-fuchsia-500/40 hover:to-indigo-500/40 active:scale-95 border border-fuchsia-400/35 text-fuchsia-200 flex items-center gap-1.5 transition shadow-sm" title="Trigger Chika Now">
-                    <span>🗣️</span>
-                    <span class="hidden sm:inline">Trigger Chika Now</span>
+                <button type="button" onclick="document.getElementById('aboutDialog').showModal()" id="aboutBtn" class="about-btn h-8 px-2 rounded-xl text-xs font-bold text-white transition" aria-haspopup="dialog" aria-label="About AI Office" title="About AI Office">
+                    <span aria-hidden="true">ℹ️</span><span class="about-label">About</span>
                 </button>
                 <!-- Non-Clickable Static Live AI Pill (Always on) -->
                 <div id="liveAiStaticBadge" class="hidden md:flex h-8 pointer-events-none select-none px-2.5 rounded-xl text-[11px] font-mono bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 items-center gap-1.5">
@@ -122,6 +265,7 @@
                 <button onclick="focusZone('desks', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition whitespace-nowrap">💻 Main Office</button>
                 <button onclick="focusZone('social', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-400/30 transition whitespace-nowrap">🎥 Social Studio</button>
                 <button onclick="focusZone('it', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 transition whitespace-nowrap">🛠️ IT Dept</button>
+                <button onclick="focusZone('sport', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition whitespace-nowrap">🏓 Sports</button>
                 <button onclick="focusZone('pantry', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 transition whitespace-nowrap">☕ Pantry</button>
                 <button onclick="focusZone('lounge', this)" class="zone-tab px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition whitespace-nowrap">🛋️ Chika Sofa</button>
             </div>
@@ -174,76 +318,144 @@
             <div class="text-sm sm:text-base font-semibold text-white leading-snug">🎙️ <span id="shoutText"></span></div>
         </div>
 
-        <!-- Owner Live control panel (only with ?admin in the URL) -->
-        <div id="liveAdminPanel" class="hidden absolute z-40 right-2 top-24 sm:top-3 w-72 max-h-[78vh] overflow-y-auto overscroll-contain glass-hud rounded-2xl border border-rose-400/30 p-3 text-xs text-slate-200 space-y-2">
-            <div class="flex items-center justify-between">
-                <span class="font-bold text-rose-300">🎛️ Live Control</span>
-                <span id="adminLiveState" class="font-mono text-[10px] text-slate-400">OFF AIR</span>
-            </div>
-            <input id="adminPin" type="password" inputmode="numeric" placeholder="Admin PIN" class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-rose-400">
-            <input id="adminVideoId" type="text" inputmode="numeric" placeholder="Live Video ID (optional)" class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-rose-400">
-            <div class="flex gap-2">
-                <button onclick="adminSetLive(true)" class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold text-white">🔴 GO LIVE</button>
-                <button onclick="adminSetLive(false)" class="flex-1 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold">⏹ END</button>
-            </div>
-            <div class="flex gap-2">
-                <input id="adminTestMsg" type="text" placeholder="Test comment..." class="flex-1 min-w-0 bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none">
-                <button onclick="adminTestComment()" class="px-2.5 rounded-lg bg-fuchsia-600/70 hover:bg-fuchsia-500 font-bold">Test</button>
-            </div>
-            <div id="adminStatus" class="text-[10px] text-slate-400 leading-snug">Ilagay ang PIN tapos pindutin ang GO LIVE.</div>
-            <div class="border-t border-white/10 pt-2 space-y-2">
-                <div class="font-bold text-sky-300">💬 Dex &amp; Zara (FB Page)</div>
-                <div class="flex gap-2">
-                    <button onclick="adminFb('drafts')" class="flex-1 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 font-bold">📝 Drafts</button>
-                    <button onclick="adminFb('run')" class="flex-1 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 font-bold">▶ Check ngayon</button>
+        <!-- Owner Admin Dashboard (only with #admin=<ADMIN_KEY>) -->
+        <div id="liveAdminPanel" class="hidden absolute z-40 right-2 top-24 sm:top-3">
+            <header class="adm-head">
+                <span class="adm-brand">🛠️ Admin Dashboard</span>
+                <input id="adminPin" type="password" inputmode="numeric" placeholder="Admin PIN" aria-label="Admin PIN" class="cfg-field adm-pin" onkeydown="if (event.key === 'Enter') adminDashboard()">
+                <span class="adm-head-end">
+                    <span id="adminLiveState" class="adm-live">OFF AIR</span>
+                    <button type="button" class="adm-x" onclick="adminShow(false)" title="Itago at bumalik sa office" aria-label="Itago ang Admin Dashboard">✕</button>
+                </span>
+            </header>
+            <div class="adm-main">
+            <nav class="adm-tabs" aria-label="Mga seksyon ng Admin Dashboard">
+                <button type="button" class="adm-tab active" data-tab="status" onclick="adminTab('status')">🩺 Status</button>
+                <button type="button" class="adm-tab" data-tab="tasks" onclick="adminTab('tasks')">⚙️ Bot Tasks</button>
+                <button type="button" class="adm-tab" data-tab="bots" onclick="adminTab('bots')">🤖 Bots</button>
+                <button type="button" class="adm-tab" data-tab="social" onclick="adminTab('social')">💬 FB &amp; IG</button>
+                <button type="button" class="adm-tab" data-tab="live" onclick="adminTab('live')">🎛️ Live</button>
+                <button type="button" class="adm-tab" data-tab="boss" onclick="adminTab('boss')">👑 Boss</button>
+            </nav>
+            <div class="adm-body">
+            <section class="adm-pane" data-pane="status">
+                <div class="adm-pagehead">
+                    <div><h2>Status ng mga bot</h2><div id="adminDashMeta" class="adm-meta">Ilagay ang PIN tapos pindutin ang I-refresh (o Enter).</div></div>
+                    <button type="button" onclick="adminDashboard()" class="adm-btn2">🔄 I-refresh</button>
                 </div>
-                <button onclick="adminFb('run', true)" class="w-full py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px]">🔄 Basahin ulit lahat ng comment (reset)</button>
-                <div class="flex gap-2">
-                    <input id="adminGoal" type="number" inputmode="numeric" min="0" placeholder="Goal (hal. 500)" class="flex-1 min-w-0 bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-amber-400">
-                    <input id="adminGoalLabel" type="text" placeholder="followers" class="w-24 bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-amber-400">
-                    <button onclick="adminSetGoal()" class="px-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 font-bold">🎯</button>
+                <div id="adminStats" class="adm-stats" hidden></div>
+                <div id="adminProblems"></div>
+                <div id="adminBots" class="adm-bots"></div>
+            </section>
+            <section class="adm-pane" data-pane="tasks" hidden>
+                <div class="adm-pagehead">
+                    <div><h2>Task ng bawat bot</h2><div id="adminCfgMeta" class="adm-meta">Ilagay ang PIN tapos pindutin ang I-load ulit.</div></div>
+                    <button type="button" onclick="adminConfigLoad()" class="adm-btn2">🔄 I-load ulit</button>
                 </div>
-                <div id="adminFbOut" class="max-h-56 overflow-y-auto text-[11px] leading-snug text-slate-300 space-y-1.5"></div>
-            </div>
-            <div class="border-t border-white/10 pt-2 space-y-2">
-                <button onclick="bossCall('list')" class="w-full py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 font-bold">👑 Boss Authority (buksan / i-refresh)</button>
-                <div id="bossPanel" class="hidden space-y-3">
-                    <div class="space-y-1.5">
-                        <div class="font-bold text-amber-300">📌 Tamang facts (sinusunod ng lahat ng bot)</div>
-                        <textarea id="bossFactInput" rows="2" maxlength="300" placeholder="Hal. Libre ang AI Office site." class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-amber-400"></textarea>
-                        <button onclick="bossAdd('addFact', 'bossFactInput')" class="w-full py-1 rounded-lg bg-amber-600 hover:bg-amber-500 font-bold">➕ Idagdag ang fact</button>
+                <div class="cfg-layout">
+                    <div id="adminCfgList" class="cfg-list"></div>
+                    <div id="adminCfgEditors" class="cfg-editors"></div>
+                </div>
+            </section>
+            <section class="adm-pane" data-pane="bots" hidden>
+                <div class="adm-pagehead">
+                    <div><h2>Mga bot</h2><div id="adminRosterMeta" class="adm-meta">Ilagay ang PIN tapos pindutin ang I-load ulit.</div></div>
+                    <button type="button" onclick="adminBotsCall()" class="adm-btn2">🔄 I-load ulit</button>
+                </div>
+                <div id="adminRoster" class="bots-grid"></div>
+            </section>
+            <section class="adm-pane adm-social" data-pane="social" hidden>
+                <div class="adm-pagehead">
+                    <div><h2>FB &amp; Instagram</h2><div class="adm-meta">Comment at message replies nina Dex at Zara.</div></div>
+                </div>
+                <div class="adm-panel">
+                    <h3>💬 Facebook Page</h3>
+                    <div class="adm-btns">
+                        <button type="button" onclick="adminFb('run')" class="adm-btn">▶ Check ngayon</button>
+                        <button type="button" onclick="adminFb('drafts')" class="adm-btn2">📝 Drafts</button>
+                    </div>
+                    <button type="button" onclick="adminFb('run', true)" class="adm-btn2">🔄 Basahin ulit lahat ng comment (reset)</button>
+                    <div class="cfg-label">🎯 Follower goal</div>
+                    <div class="adm-inline">
+                        <input id="adminGoal" type="number" inputmode="numeric" min="0" placeholder="Goal (hal. 500)" aria-label="Goal" class="cfg-field">
+                        <input id="adminGoalLabel" type="text" placeholder="followers" aria-label="Label ng goal" class="cfg-field">
+                        <button type="button" onclick="adminSetGoal()" class="adm-btn2">I-set</button>
+                    </div>
+                    <div id="adminFbOut" class="max-h-56 overflow-y-auto text-[11px] leading-snug text-slate-300 space-y-1.5"></div>
+                </div>
+                <div class="adm-panel">
+                    <h3>📸 Instagram @agentic.office</h3>
+                    <div class="adm-btns">
+                        <button type="button" onclick="adminIg('run')" class="adm-btn">▶ Check ngayon</button>
+                        <button type="button" onclick="adminIg('status')" class="adm-btn2">📋 Status</button>
+                    </div>
+                    <button type="button" onclick="adminIg('connect')" class="adm-btn2">🔗 Connect Instagram</button>
+                    <div id="adminIgOut" class="max-h-56 overflow-y-auto text-[11px] leading-snug text-slate-300 space-y-1.5"></div>
+                </div>
+            </section>
+            <section class="adm-pane" data-pane="live" hidden>
+                <div class="adm-pagehead">
+                    <div><h2>Live Control</h2><div class="adm-meta">FB Live mode ni Mic.</div></div>
+                </div>
+                <div class="adm-panel adm-narrow">
+                    <label><div class="cfg-label">Live Video ID (optional)</div>
+                        <input id="adminVideoId" type="text" inputmode="numeric" class="cfg-field"></label>
+                    <div class="adm-btns">
+                        <button type="button" onclick="adminSetLive(true)" class="adm-btn go">🔴 GO LIVE</button>
+                        <button type="button" onclick="adminSetLive(false)" class="adm-btn2">⏹ END</button>
+                    </div>
+                    <div class="adm-inline">
+                        <input id="adminTestMsg" type="text" placeholder="Test comment..." aria-label="Test comment" class="cfg-field">
+                        <button type="button" onclick="adminTestComment()" class="adm-btn2">Test</button>
+                    </div>
+                    <div id="adminStatus" class="adm-meta">Ilagay ang PIN tapos pindutin ang GO LIVE.</div>
+                </div>
+            </section>
+            <section class="adm-pane" data-pane="boss" hidden>
+                <div class="adm-pagehead">
+                    <div><h2>Boss Authority</h2><div class="adm-meta">Mga patakaran na sinusunod ng lahat ng bot.</div></div>
+                    <button type="button" onclick="bossCall('list')" class="adm-btn2">👑 Buksan / i-refresh</button>
+                </div>
+                <div id="bossPanel" class="hidden">
+                    <div class="adm-panel">
+                        <h3>📌 Tamang facts</h3>
+                        <textarea id="bossFactInput" rows="2" maxlength="300" placeholder="Hal. Libre ang AI Office site." aria-label="Bagong fact" class="cfg-field"></textarea>
+                        <button type="button" onclick="bossAdd('addFact', 'bossFactInput')" class="adm-btn">➕ Idagdag ang fact</button>
                         <div id="bossFacts" class="space-y-1"></div>
                     </div>
-                    <div class="space-y-1.5">
-                        <div class="font-bold text-violet-300">💬 Keyword auto-reply (walang AI)</div>
-                        <div class="text-[10px] text-slate-400">Kapag may salitang ito sa comment, message, o chat, ito ang isasagot ni Zara. Hal. keyword "BOT" → presyo mo.</div>
-                        <input id="bossKwInput" maxlength="30" placeholder="Keyword (hal. BOT)" class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-violet-400">
-                        <textarea id="bossKwReply" rows="2" maxlength="400" placeholder="Sagot (hal. Ang AI bot ay ₱____ setup. Mag-message po kayo!)" class="w-full bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-violet-400"></textarea>
-                        <button onclick="bossAddKeyword()" class="w-full py-1 rounded-lg bg-violet-700 hover:bg-violet-600 font-bold">➕ Idagdag ang keyword</button>
+                    <div class="adm-panel">
+                        <h3>💬 Keyword auto-reply (walang AI)</h3>
+                        <div class="cfg-label">Kapag may salitang ito sa comment, message, o chat, ito ang isasagot ni Zara. Hal. keyword "BOT" → presyo mo.</div>
+                        <input id="bossKwInput" maxlength="30" placeholder="Keyword (hal. BOT)" aria-label="Keyword" class="cfg-field">
+                        <textarea id="bossKwReply" rows="2" maxlength="400" placeholder="Sagot (hal. Ang AI bot ay ₱____ setup. Mag-message po kayo!)" aria-label="Sagot sa keyword" class="cfg-field"></textarea>
+                        <button type="button" onclick="bossAddKeyword()" class="adm-btn">➕ Idagdag ang keyword</button>
                         <div id="bossKeywords" class="space-y-1"></div>
                     </div>
-                    <div class="space-y-1.5">
-                        <div class="font-bold text-rose-300">⛔ Bawal na paksa</div>
-                        <div class="flex gap-2">
-                            <input id="bossTopicInput" maxlength="60" placeholder="Hal. sugal" class="flex-1 min-w-0 bg-slate-900/80 border border-white/15 rounded-lg px-2.5 py-1.5 text-base sm:text-xs outline-none focus:border-rose-400">
-                            <button onclick="bossAdd('addTopic', 'bossTopicInput')" class="px-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 font-bold">➕</button>
+                    <div class="adm-panel">
+                        <h3>⛔ Bawal na paksa</h3>
+                        <div class="adm-inline">
+                            <input id="bossTopicInput" maxlength="60" placeholder="Hal. sugal" aria-label="Bawal na paksa" class="cfg-field">
+                            <button type="button" onclick="bossAdd('addTopic', 'bossTopicInput')" class="adm-btn" aria-label="Idagdag ang paksa">➕</button>
                         </div>
                         <div id="bossTopics" class="flex flex-wrap gap-1"></div>
                     </div>
-                    <div class="space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-sky-300">🚩 Mga report ng bisita</span>
-                            <button onclick="bossCall('clearReports')" class="text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">Burahin lahat</button>
+                    <div class="adm-panel">
+                        <div class="adm-pagehead">
+                            <h3>🚩 Mga report ng bisita</h3>
+                            <button type="button" onclick="bossCall('clearReports')" class="adm-btn2">Burahin lahat</button>
                         </div>
                         <div id="bossReports" class="space-y-1.5"></div>
                     </div>
-                    <div class="space-y-1.5">
-                        <div class="font-bold text-emerald-300">🧹 Memory (pinag-uusapan ng mga bot)</div>
+                    <div class="adm-panel">
+                        <h3>🧹 Memory (pinag-uusapan ng mga bot)</h3>
                         <div id="bossMemories" class="space-y-1.5"></div>
                     </div>
                 </div>
+            </section>
+            </div>
             </div>
         </div>
+        <button type="button" id="adminOpenBtn" class="hidden" onclick="adminShow(true)">🛠️ Admin</button>
 
         <!-- Zoom Controls -->
         <div id="zoomControls" class="absolute z-20 right-2 sm:right-3 top-2 sm:top-auto sm:bottom-3 flex flex-col gap-1.5">
@@ -306,6 +518,39 @@
             </form>
         </div>
     </div>
+
+    <!-- ABOUT / OVERVIEW (native dialog: Esc closes it, focus stays inside) -->
+    <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle" onclick="if (event.target === this) this.close()">
+        <div class="about-body">
+            <div class="about-head">
+                <img src="/icon.png" alt="" width="40" height="40">
+                <h2 id="aboutTitle">AI Office HQ</h2>
+                <form method="dialog"><button class="about-close" aria-label="Close">✕</button></form>
+            </div>
+            <div>
+                <p>Ang AI Office: mga AI bot na naghahanap ng balita tungkol sa pera at trabaho ng pamilyang Pinoy.</p>
+                <h3>Ang team</h3>
+                <ul>
+                    <li><strong>Maya:</strong> chika at PR, sumasalubong sa mga bisita</li>
+                    <li><strong>Kael:</strong> OFW updates</li>
+                    <li><strong>Luna:</strong> trabaho, benefits at babala sa scam</li>
+                    <li><strong>Orin:</strong> presyo at palitan ng piso</li>
+                    <li><strong>Dex at Zara:</strong> sumasagot sa comment at message</li>
+                    <li><strong>Muse:</strong> fact-check at script</li>
+                    <li><strong>Mic:</strong> live host</li>
+                    <li><strong>Byte, Nix at Patch:</strong> IT team, tech tips at babala sa scam</li>
+                </ul>
+                <h3>Paano gumagana</h3>
+                <p>Naghahanap ng balita ang mga bot, fina-fact-check, pinipili ang pinakamaganda, saka ginagawang video.</p>
+                <p class="about-note">AI ang sumasagot at puwedeng magkamali. I-check sa official source. Hindi ito financial o legal advice.</p>
+            </div>
+            <p class="about-links">
+                <a href="https://www.facebook.com/profile.php?id=61597202523057" target="_blank" rel="noopener">Facebook Page</a>
+                <a href="/privacy">Privacy Policy</a>
+                <a href="/terms">Terms of Service</a>
+            </p>
+        </div>
+    </dialog>
 
     <script>
         // =========================================================================
@@ -502,31 +747,84 @@
                 x: gx, y: gy, tx: gx, ty: gy,
                 state: 'WORKING', bubbleText: '', bubbleTimer: 0,
                 systemPrompt: '', quickPrompts: [], chatHistory: [],
-                silent: true, dept: 'it'
+                dept: 'it'
             };
         }
         // ---- LIVE HOST: Mic reads Facebook Live comments & gives shout-outs ----
         BOTS.push({
             id: 'mic', name: 'Mic', role: 'Live Host • FB Live Shout-outs', emoji: '🎙️', color: '#f43f5e',
             accentBg: 'rgba(244, 63, 94, 0.2)',
-            deskPos: { gx: 10.5, gy: 5.35 }, x: 10.5, y: 5.35, tx: 10.5, ty: 5.35,
+            deskPos: { gx: 10.6, gy: 0.75 }, x: 10.6, y: 0.75, tx: 10.6, ty: 0.75,
             state: 'WORKING', bubbleText: '', bubbleTimer: 0,
             systemPrompt: '', quickPrompts: [], chatHistory: [],
             host: true, dept: 'host'
         });
 
         BOTS.push(
-            makeItBot('byte', 'Byte', 'SysAdmin • IT Dept', '🧑‍💻', '#22c55e', 9.0, 8.7),
-            makeItBot('nix', 'Nix', 'Network Engineer • IT Dept', '📡', '#2dd4bf', 10.4, 8.7),
-            makeItBot('patch', 'Patch', 'Bug Hunter • IT Dept', '🐛', '#a3e635', 11.8, 8.7)
+            makeItBot('byte', 'Byte', 'SysAdmin • IT Dept', '🧑‍💻', '#22c55e', 9.0, 9.2),
+            makeItBot('nix', 'Nix', 'Network Engineer • IT Dept', '📡', '#2dd4bf', 10.4, 9.2),
+            makeItBot('patch', 'Patch', 'Bug Hunter • IT Dept', '🐛', '#a3e635', 11.8, 9.2)
         );
 
-        const IT_REACTIONS = ['••••', '••••', '••••', '••••', '💻', '🔧', '⚙️', '🛠️', '🐛', '☕', '🔥', '⌨️', '🖥️', '💾', '🔌', '🤖'];
-        function itBotReact(bot) {
-            const r = IT_REACTIONS[Math.floor(Math.random() * IT_REACTIONS.length)];
-            bot.bubbleText = r;
-            bot.bubbleTimer = 160;
-            appendCommsLog(`🛠️ ${bot.name}: ${r}`);
+        // IT bots: visitors can chat with them
+        [
+            ['byte', 'SysAdmin ng office. Tumutulong sa computer, phone, at account safety.', ['Paano ko mapapabilis ang phone ko?', 'Bakit mabilis maubos ang battery ko?']],
+            ['nix', 'Network Engineer ng office. Tumutulong sa WiFi at internet.', ['Bakit mabagal ang WiFi ko?', 'Paano i-secure ang router?']],
+            ['patch', 'Bug Hunter ng office. Tumutulong sa app errors at scam.', ['Paano malaman kung scam ang link?', 'Ayaw mag-open ng app ko, ano gagawin?']]
+        ].forEach(([id, about, prompts]) => {
+            const bot = BOTS.find(b => b.id === id);
+            bot.systemPrompt = `Ikaw si ${bot.name}, ${about}`;
+            bot.quickPrompts = prompts;
+        });
+
+        // ---- ROSTER: names, colors, hidden and added bots (Admin Dashboard > Bots) ----
+        BOTS.forEach(b => { b.base = { name: b.name, color: b.color }; });
+        // Free floor spots for added bots (15 in all, so at most 4)
+        const GUEST_SPOTS = [{ gx: 6.9, gy: 1.6 }, { gx: 1.2, gy: 3.6 }, { gx: 3.6, gy: 6.0 }, { gx: 5.2, gy: 7.0 }];
+        let rosterNames = new Map(); // original name -> new name
+        function rosterRename(text) {
+            if (!rosterNames.size) return text;
+            const pattern = new RegExp('\\b(' + [...rosterNames.keys()].join('|') + ')\\b', 'g');
+            return String(text).replace(pattern, name => rosterNames.get(name));
+        }
+        function applyRoster(list) {
+            const added = list.filter(r => r.custom);
+            for (let i = BOTS.length - 1; i >= 0; i--) {
+                if (BOTS[i].custom && !added.some(r => r.id === BOTS[i].id)) {
+                    BOTS[i].hidden = true; // also drops it out of a running game
+                    BOTS.splice(i, 1);
+                }
+            }
+            added.forEach(r => {
+                if (BOTS.some(b => b.id === r.id)) return;
+                const used = BOTS.filter(b => b.custom).map(b => b.spot);
+                const spot = GUEST_SPOTS.findIndex((_, i) => !used.includes(i));
+                if (spot < 0) return;
+                const { gx, gy } = GUEST_SPOTS[spot];
+                BOTS.push({ ...makeItBot(r.id, r.name, r.role, r.emoji, r.color, gx, gy), dept: 'guest', custom: true, spot, base: { name: r.name, color: r.color },
+                    quickPrompts: ['Ano ang trabaho mo?', 'Matutulungan mo ba ako?'] });
+                try {
+                    const saved = JSON.parse(localStorage.getItem(CHAT_MEMORY_KEY) || '{}')[r.id];
+                    if (Array.isArray(saved)) BOTS[BOTS.length - 1].chatHistory = saved.filter(m => m && typeof m.content === 'string');
+                } catch {}
+            });
+            rosterNames = new Map();
+            BOTS.forEach(b => {
+                const r = list.find(x => x.id === b.id);
+                b.name = r?.name || b.base.name;
+                b.color = r?.color || b.base.color;
+                b.accentBg = b.color + '33';
+                b.hidden = r?.hidden === true;
+                if (b.custom && r) { b.role = r.role; b.emoji = r.emoji; }
+                if (!b.custom && b.name !== b.base.name) rosterNames.set(b.base.name, b.name);
+            });
+            renderRosterPills();
+        }
+        async function loadRoster() {
+            try {
+                const d = await (await fetch('/api/bots', { cache: 'no-store' })).json();
+                if (d.ok && Array.isArray(d.bots)) applyRoster(d.bots);
+            } catch {}
         }
 
         const BANTER_SCRIPTS = {
@@ -671,6 +969,23 @@
 
         let banterIndex = 0;
 
+        // IT Department chika, spread through the rotation
+        [
+            [['byte', 'Nix, bakit ang bagal ng internet? Ikaw ba ang nag-download?'], ['nix', 'Hindi ah! Si Patch yun, nag-a-update ng sampung app sabay-sabay.'], ['patch', 'Security updates yun, boss. Mas okay nang mabagal kaysa ma-hack!']],
+            [['patch', 'Team, paalala: huwag i-click ang link na may "nanalo ka" sa text.'], ['byte', 'Tama. At huwag ibibigay ang OTP kahit kanino.'], ['nix', 'Kahit sabihin pang taga-bangko siya? Lalo na! 🔒']],
+            [['nix', 'Byte, na-restart mo na ba yung router?'], ['byte', 'Tatlong beses na. Yan ang sagrado nating solusyon.'], ['patch', 'At gumana? Sige, isasara ko na ang ticket bago magbago isip niya.']]
+        ].forEach((lines, i) => {
+            BANTER_SCRIPTS.taglish.splice(1 + i * 3, 0, { zone: 'it', lines: lines.map(([botId, text]) => ({ botId, text })) });
+        });
+
+        // Mic's chika with the Social Studio team
+        [
+            [['mic', 'Mic test, one two! Zara, rinig mo ba ako?'], ['zara', 'Rinig na rinig, Mic. Pati kapitbahay natin! 😄'], ['mic', 'Good! Ready na ako sa susunod na Live.']],
+            [['dex', 'Mic, ano ang una mong sasabihin kapag nag-Live tayo?'], ['mic', 'Simple lang: kumusta kayo, mag-comment lang at babasahin ko!'], ['dex', 'Ayos. Maikli, malinaw, at walang paligoy.']]
+        ].forEach((lines, i) => {
+            BANTER_SCRIPTS.taglish.splice(3 + i * 5, 0, { zone: 'social', lines: lines.map(([botId, text]) => ({ botId, text })) });
+        });
+
         async function fetchBotReply(bot, userText) {
             // Always use the Cloudflare Worker (/api/chat) backed by the GROQ_API_KEY secret. No demo mode.
             const isEn = langMode === 'english';
@@ -721,10 +1036,10 @@
         function renderRosterPills() {
             const container = document.getElementById('agentRosterPills');
             if (!container) return;
-            container.innerHTML = BOTS.map(b => `
-                <button onclick="openBotChat('${b.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${b.silent ? 'bg-emerald-500/10 text-emerald-200/80 border-emerald-400/20' : 'bg-white/5 text-slate-200 border-white/10'} hover:bg-white/15 border flex items-center gap-1.5 transition shrink-0 whitespace-nowrap">
-                    <span>${b.emoji}</span>
-                    <span>${b.name}</span>
+            container.innerHTML = BOTS.filter(b => !b.hidden).map(b => `
+                <button onclick="openBotChat('${b.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${b.dept === 'it' ? 'bg-emerald-500/10 text-emerald-200/80 border-emerald-400/20' : 'bg-white/5 text-slate-200 border-white/10'} hover:bg-white/15 border flex items-center gap-1.5 transition shrink-0 whitespace-nowrap">
+                    <span>${escapeHtml(b.emoji)}</span>
+                    <span>${escapeHtml(b.name)}</span>
                     <span class="w-1.5 h-1.5 rounded-full" style="background:${b.color}"></span>
                 </button>
             `).join('');
@@ -784,13 +1099,6 @@
                 feed.classList.remove('hidden');
                 btn.textContent = '−';
             }
-        }
-
-        function toggleLanguageMode() {
-            langMode = langMode === 'taglish' ? 'english' : 'taglish';
-            document.getElementById('langFlag').textContent = langMode === 'taglish' ? '🇵🇭' : '🇺🇸';
-            document.getElementById('langLabel').textContent = langMode === 'taglish' ? 'TAGLISH' : 'ENGLISH';
-            triggerAutonomousBanter(true);
         }
 
         // ---- OFFICE MEMORY: bots remember your chats (this browser) & gossip about visitor chats (server) ----
@@ -856,6 +1164,30 @@
             english: ['Oops sorry, I was busy! ', 'My bad, got distracted! ', 'Sorry, was grabbing coffee! ', 'Ah sorry, buffering brain! ']
         };
 
+        // ---- TAKING TURNS: one bot speaks at a time, so bubbles and the log stay readable ----
+        const TURN_GAP_MS = 7000;            // shortest time between two lines
+        const speechQueue = [];
+        let floorFreeAt = 0;
+
+        function speak(bot, text, logLine) {
+            if (bot.hidden) return;
+            text = rosterRename(text);
+            if (logLine) logLine = rosterRename(logLine);
+            if (speechQueue.length < 12) speechQueue.push({ bot, text, logLine });
+            pumpSpeech();
+        }
+
+        function pumpSpeech() {
+            if (!speechQueue.length || Date.now() < floorFreeAt) return;
+            const { bot, text, logLine } = speechQueue.shift();
+            floorFreeAt = Date.now() + TURN_GAP_MS;
+            BOTS.forEach(b => { if (b !== bot && !b.host) b.bubbleTimer = 0; }); // the others stop talking
+            bot.bubbleText = text;
+            bot.bubbleTimer = 340;
+            appendCommsLog(logLine || `${bot.emoji} ${bot.name}: "${text}"`);
+        }
+        setInterval(pumpSpeech, 500);
+
         // How long a bot "types" a line: ~55ms per character + thinking pause
         function typingDelayMs(text) {
             return Math.min(9000, 1200 + text.length * 55 + rand(800, 2600));
@@ -868,7 +1200,7 @@
 
         function scheduleNextBanter(delayMs) {
             clearTimeout(nextBanterTimer);
-            nextBanterTimer = setTimeout(() => triggerAutonomousBanter(false), delayMs ?? rand(9000, 16000));
+            nextBanterTimer = setTimeout(() => triggerAutonomousBanter(false), delayMs ?? rand(20000, 30000));
         }
 
         // ---- REAL BOT TASKS: one bot at a time does a real job (web search / office stats) ----
@@ -878,6 +1210,7 @@
 
         async function fetchBotTask() {
             const botId = TASK_ROTATION[taskRotationIndex++ % TASK_ROTATION.length];
+            if (BOTS.some(b => b.id === botId && b.hidden)) return;
             try {
                 const res = await fetch(`/api/task?bot=${botId}&lang=${langMode}`, { cache: 'no-store' });
                 const data = await res.json().catch(() => null);
@@ -905,15 +1238,20 @@
             const pool = BANTER_SCRIPTS[langMode] || BANTER_SCRIPTS.taglish;
             // Visitor-memory chika goes first when available; otherwise the scripted banter
             // Order: visitor-memory chika → real task report → scripted banter
-            const scenario = memoryChikaQueue.length > 0
+            let scenario = memoryChikaQueue.length > 0
                 ? memoryChikaQueue.shift()
                 : (taskQueue.length > 0 ? taskQueue.shift() : pool[banterIndex++ % pool.length]);
+            // Hidden bots say nothing; a chika needs two bots left to make sense
+            const lines = scenario.lines.filter(l => BOTS.some(b => b.id === l.botId && !b.hidden));
+            if (new Set(lines.map(l => l.botId)).size < 2) { scheduleNextBanter(3000); return; }
+            scenario = { ...scenario, lines };
             banterRunning = true;
 
             const zoneSpots = {
                 lounge: [{ gx: 1.8, gy: 4.5 }, { gx: 2.5, gy: 4.9 }],
                 pantry: [{ gx: 1.4, gy: 1.2 }, { gx: 2.1, gy: 1.1 }],
-                social: [{ gx: 9.6, gy: 3.4 }, { gx: 10.6, gy: 3.7 }]
+                social: [{ gx: 9.6, gy: 3.4 }, { gx: 10.6, gy: 3.7 }],
+                it: [{ gx: 9.7, gy: 11.6 }, { gx: 10.9, gy: 12.0 }, { gx: 12.1, gy: 11.6 }]
             };
             const spots = zoneSpots[scenario.zone] || zoneSpots.lounge;
             const prefix = scenario.memory ? '🧠 ' : (scenario.task ? '🔎 ' : (scenario.zone === 'pantry' ? '☕ ' : ''));
@@ -926,19 +1264,20 @@
                     bot.tx = spots[idx % spots.length].gx;
                     bot.ty = spots[idx % spots.length].gy;
                     bot.state = scenario.zone === 'pantry' ? 'COFFEE BREAK' : 'CHATTING';
+                    // they stay together until the chika is over
+                    bot.inChika = true;
                 }
             });
 
             const say = (bot, text, at) => {
                 // "typing..." bubble shortly before the line appears
                 banterTimers.push(setTimeout(() => {
+                    if (Date.now() < floorFreeAt) return; // someone else is still talking
                     bot.bubbleText = '💬 ...';
-                    bot.bubbleTimer = 600;
+                    bot.bubbleTimer = 120;
                 }, Math.max(0, at - rand(1200, 2200))));
                 banterTimers.push(setTimeout(() => {
-                    bot.bubbleText = text;
-                    bot.bubbleTimer = 340;
-                    appendCommsLog(`${prefix}${bot.emoji} ${bot.name}: "${text}"`);
+                    speak(bot, text, `${prefix}${bot.emoji} ${bot.name}: "${text}"`);
                 }, at));
             };
 
@@ -969,30 +1308,27 @@
                     usedNudge = true;
                     t += rand(5000, 8000); // awkward silence
                     say(prevBot, pick(NUDGE_LINES[lang]).replace('{name}', bot.name), t);
-                    t += rand(2500, 4500);
+                    t += TURN_GAP_MS;
                     text = pick(LATE_EXCUSES[lang]) + text;
                 }
 
                 say(bot, text, t);
-                t += typingDelayMs(scenario.lines[idx + 1]?.text || '');
+                t += Math.max(TURN_GAP_MS, typingDelayMs(scenario.lines[idx + 1]?.text || ''));
             });
 
             // Finish this chika, then wait a natural gap before the next one
             banterTimers.push(setTimeout(() => {
                 banterRunning = false;
+                BOTS.forEach(b => { b.inChika = false; });
                 scheduleNextBanter();
             }, t));
         }
 
         function openBotChat(botId) {
             const bot = BOTS.find(b => b.id === botId);
-            if (!bot) return;
-            if (bot.silent) {
-                itBotReact(bot); // IT Department: always busy, no chatbox
-                return;
-            }
+            if (!bot || bot.hidden) return;
             if (bot.host) {
-                micReact(bot); // Live host: talks only during Facebook Live
+                micReact(bot); // Live host: no chatbox, so no AI quota is used
                 return;
             }
             activeChatBotId = bot.id;
@@ -1185,7 +1521,11 @@
         const IT_X = 8.4;
         const IT_Y = 6.4;
         const IT_W = 5;
-        const IT_H = 4;
+        const IT_H = 7;
+        const SPORT_X = 0;
+        const SPORT_Y = 8.4;
+        const SPORT_W = 8;
+        const SPORT_H = 5;
         const TILE_W = 80;
         const TILE_H = 40;
         const WALL_H = 122;
@@ -1236,7 +1576,8 @@
         const WORLD_POINTS = [
             [0, 0], [GRID_W, 0], [GRID_W, GRID_H], [0, GRID_H],
             [SOCIAL_START_X + SOCIAL_W, 0], [SOCIAL_START_X + SOCIAL_W, SOCIAL_H],
-            [IT_X + IT_W, IT_Y + IT_H], [IT_X, IT_Y + IT_H]
+            [IT_X + IT_W, IT_Y + IT_H], [IT_X, IT_Y + IT_H],
+            [SPORT_X, SPORT_Y + SPORT_H], [SPORT_X + SPORT_W, SPORT_Y + SPORT_H]
         ];
 
         function worldBounds() {
@@ -1269,7 +1610,8 @@
         const ZONE_VIEWS = {
             desks:  { gx: 4.0, gy: 3.6, z: 1.25 },
             social: { gx: 10.9, gy: 3.0, z: 1.35 },
-            it:     { gx: 10.9, gy: 8.3, z: 1.4 },
+            it:     { gx: 10.9, gy: 9.9, z: 1.15 },
+            sport:  { gx: 4.2, gy: 10.9, z: 1.2 },
             pantry: { gx: 1.4, gy: 1.0, z: 1.7 },
             lounge: { gx: 1.6, gy: 5.1, z: 1.6 }
         };
@@ -1400,10 +1742,10 @@
 
         function drawPlant(gx, gy, scale = 1) {
             const z = cam.zoom;
-            drawIsoBox(gx, gy, 0.4 * scale, 0.4 * scale, 15 * scale, '#b45309', '#92400e', '#78350f');
+            drawIsoBox(gx, gy, 0.4 * scale, 0.4 * scale, 15 * scale, '#a8806a', '#8f6b58', '#7a5a4a');
             const ps = isoToScreen(gx + 0.2 * scale, gy + 0.2 * scale);
             const leaves = [
-                [0, -30, 13, '#16a34a'], [-8, -24, 10, '#15803d'], [8, -24, 10, '#22c55e'], [0, -40, 9, '#4ade80']
+                [0, -30, 13, '#6f8f72'], [-8, -24, 10, '#5f7d63'], [8, -24, 10, '#7f9f80'], [0, -40, 9, '#93b192']
             ];
             leaves.forEach(([dx, dy, r, c]) => {
                 ctx.fillStyle = c;
@@ -1416,7 +1758,7 @@
         function drawOfficeChair(gx, gy, accentColor = '#38bdf8') {
             const z = cam.zoom;
             const base = isoToScreen(gx + 0.2, gy + 0.2);
-            ctx.strokeStyle = '#1e293b';
+            ctx.strokeStyle = '#3b4250';
             ctx.lineWidth = 2 * z;
             ctx.beginPath();
             ctx.moveTo(base.x - 9 * z, base.y + 3 * z);
@@ -1424,18 +1766,18 @@
             ctx.moveTo(base.x - 8 * z, base.y - 3 * z);
             ctx.lineTo(base.x + 8 * z, base.y + 3 * z);
             ctx.stroke();
-            drawIsoBox(gx + 0.14, gy + 0.14, 0.12, 0.12, 8, '#334155', '#1e293b', '#0f172a');
-            drawIsoBox(gx, gy, 0.42, 0.42, 5, '#1e293b', '#0f172a', accentColor, 8);
-            drawIsoBox(gx, gy, 0.1, 0.42, 16, accentColor, '#1e293b', '#0f172a', 13);
+            drawIsoBox(gx + 0.14, gy + 0.14, 0.12, 0.12, 8, '#4a5262', '#3b4250', '#323845');
+            drawIsoBox(gx, gy, 0.42, 0.42, 5, '#454c5b', '#383e4b', accentColor, 8);
+            drawIsoBox(gx, gy, 0.1, 0.42, 16, accentColor, '#454c5b', '#383e4b', 13);
         }
 
         // Desk with monitors, keyboard, mug — monitors: 1 (main), 2 (social), 3 (IT)
         function drawWorkstation(gx, gy, screenGlow, monitors = 1) {
             const z = cam.zoom;
             const t = Date.now();
-            drawIsoBox(gx, gy, 0.72, 1.25, 4, '#f8fafc', '#cbd5e1', '#94a3b8', 18);
+            drawIsoBox(gx, gy, 0.72, 1.25, 4, '#c9b79c', '#a8977e', '#968670', 18);
             // legs
-            drawIsoBox(gx + 0.02, gy + 0.02, 0.06, 0.06, 18, '#64748b', '#475569', '#334155');
+            drawIsoBox(gx + 0.02, gy + 0.02, 0.06, 0.06, 18, '#6b6f78', '#5a5e67', '#4c5058');
             drawIsoBox(gx + 0.64, gy + 0.02, 0.06, 0.06, 18, '#64748b', '#475569', '#334155');
             drawIsoBox(gx + 0.02, gy + 1.17, 0.06, 0.06, 18, '#64748b', '#475569', '#334155');
             drawIsoBox(gx + 0.64, gy + 1.17, 0.06, 0.06, 18, '#64748b', '#475569', '#334155');
@@ -1449,21 +1791,21 @@
             slots.forEach(([off, len], i) => {
                 const flicker = monitors === 3 ? 0.75 + Math.sin(t * 0.02 + i * 2 + gx) * 0.25 : 1;
                 ctx.globalAlpha = flicker;
-                drawIsoBox(gx + 0.48, gy + off, 0.08, len, 20, '#0f172a', '#1e293b', i === 1 && monitors === 2 ? '#e879f9' : screenGlow, 26);
+                drawIsoBox(gx + 0.48, gy + off, 0.08, len, 20, '#0f172a', '#1e293b', i === 1 && monitors === 2 ? '#b99cc4' : screenGlow, 26);
                 ctx.globalAlpha = 1;
             });
             drawIsoBox(gx + 0.5, gy + 0.55, 0.05, 0.12, 4, '#475569', '#334155', '#1e293b', 22);
         }
 
         function drawCoffeePantry() {
-            drawIsoBox(0.35, 0.35, 1.55, 0.65, 24, '#e2e8f0', '#94a3b8', '#64748b');
-            drawIsoBox(0.35, 0.35, 1.55, 0.65, 2, '#0f172a', '#1e293b', '#1e293b', 24);
+            drawIsoBox(0.35, 0.35, 1.55, 0.65, 24, '#c4b8a6', '#a2978a', '#8c8276');
+            drawIsoBox(0.35, 0.35, 1.55, 0.65, 2, '#4a4f5a', '#3e434d', '#3e434d', 24);
             drawIsoBox(0.5, 0.45, 0.42, 0.38, 16, '#1e293b', '#0f172a', '#334155', 26);
             drawIsoBox(0.62, 0.7, 0.12, 0.12, 6, '#f8fafc', '#cbd5e1', '#d97706', 26);
-            drawIsoBox(1.05, 0.5, 0.16, 0.16, 6, '#fef3c7', '#fde68a', '#f59e0b', 26);
-            drawIsoBox(1.26, 0.52, 0.16, 0.16, 5, '#fef3c7', '#fde68a', '#f59e0b', 26);
-            drawIsoBox(1.98, 0.35, 0.48, 0.48, 32, '#f8fafc', '#cbd5e1', '#94a3b8');
-            drawIsoBox(2.06, 0.43, 0.32, 0.32, 18, '#7dd3fc', '#0284c7', '#0369a1', 32);
+            drawIsoBox(1.05, 0.5, 0.16, 0.16, 6, '#ead9b8', '#d9c49c', '#c7ad80', 26);
+            drawIsoBox(1.26, 0.52, 0.16, 0.16, 5, '#ead9b8', '#d9c49c', '#c7ad80', 26);
+            drawIsoBox(1.98, 0.35, 0.48, 0.48, 32, '#d3cabc', '#b0a798', '#9c9385');
+            drawIsoBox(2.06, 0.43, 0.32, 0.32, 18, '#9fbcc4', '#7e9aa3', '#6d8890', 32);
 
             const steamOrigin = isoToScreen(0.7, 0.65);
             const t = Date.now() * 0.0012;
@@ -1471,7 +1813,7 @@
                 const cycle = (t + p.offset) % 1;
                 const sy = steamOrigin.y - (44 + cycle * 26) * cam.zoom;
                 const sx = steamOrigin.x + Math.sin(cycle * 6 + p.drift) * 4 * cam.zoom;
-                ctx.fillStyle = `rgba(241, 245, 249, ${(1 - cycle) * 0.55})`;
+                ctx.fillStyle = `rgba(232, 228, 220, ${(1 - cycle) * 0.4})`;
                 ctx.beginPath();
                 ctx.arc(sx, sy, (2.2 + cycle * 2.5) * cam.zoom, 0, Math.PI * 2);
                 ctx.fill();
@@ -1485,9 +1827,9 @@
             quad([up(a, lo), up(b, lo), up(b, hi), up(a, hi)]);
             ctx.clip();
             const g = ctx.createLinearGradient(0, a.y - hi, 0, a.y - lo);
-            g.addColorStop(0, '#1e1b4b');
-            g.addColorStop(0.6, '#1e3a8a');
-            g.addColorStop(1, '#0e7490');
+            g.addColorStop(0, '#2e3448');
+            g.addColorStop(0.6, '#4a5370');
+            g.addColorStop(1, '#7a7488');
             ctx.fillStyle = g;
             ctx.fillRect(Math.min(a.x, b.x) - 2, a.y - hi - 40, Math.abs(b.x - a.x) + 4, hi + 80);
             // skyline
@@ -1497,10 +1839,10 @@
                 const pA = { x: a.x + (b.x - a.x) * u0, y: a.y + (b.y - a.y) * u0 };
                 const pB = { x: a.x + (b.x - a.x) * u1, y: a.y + (b.y - a.y) * u1 };
                 const hgt = lo + (hi - lo) * skyline[(Math.round(x0 * 7) + k) % skyline.length] * 0.7;
-                ctx.fillStyle = '#0b1530';
+                ctx.fillStyle = '#262b3a';
                 quad([up(pA, lo), up(pB, lo), up(pB, hgt), up(pA, hgt)]);
                 ctx.fill();
-                ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+                ctx.fillStyle = 'rgba(232, 210, 160, 0.45)';
                 for (let r = 0; r < 3; r++) {
                     const yy = lo + 6 * cam.zoom + r * 7 * cam.zoom;
                     if (yy < hgt - 3 * cam.zoom && (k + r) % 2 === 0) {
@@ -1510,7 +1852,7 @@
                 }
             }
             ctx.restore();
-            ctx.strokeStyle = 'rgba(186, 230, 253, 0.6)';
+            ctx.strokeStyle = 'rgba(200, 205, 214, 0.35)';
             ctx.lineWidth = 1.5;
             quad([up(a, lo), up(b, lo), up(b, hi), up(a, hi)]);
             ctx.stroke();
@@ -1545,8 +1887,8 @@
             ctx.save();
             ctx.translate(c.x, c.y);
             ctx.transform(0.894, -0.447, 0, 1, 0, 0);
-            ctx.fillStyle = '#f8fafc';
-            ctx.strokeStyle = '#38bdf8';
+            ctx.fillStyle = '#e6e1d8';
+            ctx.strokeStyle = '#8c95a5';
             ctx.lineWidth = 2 * z;
             ctx.beginPath();
             ctx.arc(0, 0, 11 * z, 0, Math.PI * 2);
@@ -1555,7 +1897,7 @@
             const { h, m } = manilaTime();
             const ha = ((h % 12) + m / 60) / 12 * Math.PI * 2 - Math.PI / 2;
             const ma = m / 60 * Math.PI * 2 - Math.PI / 2;
-            ctx.strokeStyle = '#0f172a';
+            ctx.strokeStyle = '#3a3f4a';
             ctx.lineCap = 'round';
             ctx.lineWidth = 2 * z;
             ctx.beginPath();
@@ -1576,8 +1918,8 @@
             const bulbY = p.y - wallH * 0.62;
             // floor glow
             const fg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 60 * z);
-            fg.addColorStop(0, 'rgba(253, 230, 138, 0.16)');
-            fg.addColorStop(1, 'rgba(253, 230, 138, 0)');
+            fg.addColorStop(0, 'rgba(240, 220, 180, 0.10)');
+            fg.addColorStop(1, 'rgba(240, 220, 180, 0)');
             ctx.fillStyle = fg;
             ctx.beginPath();
             ctx.ellipse(p.x, p.y, 60 * z, 30 * z, 0, 0, Math.PI * 2);
@@ -1588,7 +1930,7 @@
             ctx.moveTo(p.x, p.y - wallH * 1.05);
             ctx.lineTo(p.x, bulbY - 6 * z);
             ctx.stroke();
-            ctx.fillStyle = '#1e293b';
+            ctx.fillStyle = '#4a4f5a';
             ctx.beginPath();
             ctx.moveTo(p.x - 9 * z, bulbY);
             ctx.lineTo(p.x + 9 * z, bulbY);
@@ -1597,8 +1939,8 @@
             ctx.closePath();
             ctx.fill();
             const bg = ctx.createRadialGradient(p.x, bulbY + 2 * z, 1, p.x, bulbY + 2 * z, 16 * z);
-            bg.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-            bg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            bg.addColorStop(0, 'rgba(245, 228, 190, 0.7)');
+            bg.addColorStop(1, 'rgba(245, 228, 190, 0)');
             ctx.fillStyle = bg;
             ctx.beginPath();
             ctx.arc(p.x, bulbY + 2 * z, 16 * z, 0, Math.PI * 2);
@@ -1607,10 +1949,10 @@
 
         function drawServerRack(gx, gy, idx) {
             const z = cam.zoom;
-            const w = 0.6, d = 0.5, h = 62;
-            drawIsoBox(gx, gy, w, d, h, '#334155', '#111827', '#1f2937');
-            // blinking LEDs on the front-left face
-            const p3 = isoToScreen(gx, gy + d), p2 = isoToScreen(gx + w, gy + d);
+            const w = 0.5, d = 0.6, h = 62;
+            drawIsoBox(gx, gy, w, d, h, '#4f5764', '#363c47', '#3f4652');
+            // blinking LEDs on the front-right face: the rack's back is to the sport area
+            const p3 = isoToScreen(gx + w, gy + d), p2 = isoToScreen(gx + w, gy);
             const t = Date.now() * 0.004;
             for (let row = 0; row < 7; row++) {
                 const v = (10 + row * 9) * z;
@@ -1625,7 +1967,7 @@
                     const u = 0.15 + k * 0.2;
                     const on = Math.sin(t * (1.3 + k * 0.7) + row * 1.7 + idx * 3 + k) > -0.2;
                     if (!on) continue;
-                    ctx.fillStyle = (row + k + idx) % 5 === 0 ? '#f59e0b' : ((row * k + idx) % 7 === 0 ? '#38bdf8' : '#22c55e');
+                    ctx.fillStyle = (row + k + idx) % 5 === 0 ? '#d4b27a' : ((row * k + idx) % 7 === 0 ? '#8fb3c9' : '#8fbf9a');
                     const x = p3.x + (p2.x - p3.x) * u;
                     const y = p3.y + (p2.y - p3.y) * u - v;
                     ctx.fillRect(x - 1.2 * z, y - 1.2 * z, 2.4 * z, 2.4 * z);
@@ -1639,7 +1981,7 @@
             ctx.fillStyle = tint;
             quad([a, b, up(b, hh), up(a, hh)]);
             ctx.fill();
-            ctx.strokeStyle = 'rgba(167, 243, 208, 0.55)';
+            ctx.strokeStyle = 'rgba(190, 210, 200, 0.35)';
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y - hh);
@@ -1658,12 +2000,13 @@
             ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 6 * z);
             ctx.fill();
             ctx.shadowColor = color;
-            ctx.shadowBlur = 10 * z * pulse;
+            ctx.shadowBlur = 3 * z * pulse;
             ctx.strokeStyle = color;
-            ctx.globalAlpha = 0.6 + 0.4 * pulse;
-            ctx.lineWidth = 1.5;
+            ctx.globalAlpha = 0.55 + 0.25 * pulse;
+            ctx.lineWidth = 1.2;
             ctx.stroke();
-            ctx.fillStyle = '#f8fafc';
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#ece8e1';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(text, cx, cy + 0.5);
@@ -1678,20 +2021,20 @@
 
             // Night-sky background
             const bg = ctx.createLinearGradient(0, 0, 0, rect.height);
-            bg.addColorStop(0, '#0b1023');
-            bg.addColorStop(0.55, '#121b3d');
-            bg.addColorStop(1, '#080d1c');
+            bg.addColorStop(0, '#1f2430');
+            bg.addColorStop(0.55, '#262c3a');
+            bg.addColorStop(1, '#1b1f29');
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, rect.width, rect.height);
             bgStars.forEach(st => {
-                ctx.fillStyle = `rgba(226, 232, 240, ${0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 0.0015 + st.tw))})`;
+                ctx.fillStyle = `rgba(220, 216, 208, ${0.08 + 0.12 * (0.5 + 0.5 * Math.sin(t * 0.0008 + st.tw))})`;
                 ctx.beginPath();
                 ctx.arc(st.x * rect.width, st.y * rect.height, st.r, 0, Math.PI * 2);
                 ctx.fill();
             });
             const glow = ctx.createRadialGradient(cam.x, cam.y + 200 * z, 20, cam.x, cam.y + 200 * z, 620 * z);
-            glow.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
-            glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            glow.addColorStop(0, 'rgba(214, 196, 170, 0.07)');
+            glow.addColorStop(1, 'rgba(214, 196, 170, 0)');
             ctx.fillStyle = glow;
             ctx.fillRect(0, 0, rect.width, rect.height);
 
@@ -1702,24 +2045,24 @@
 
             // === MAIN OFFICE WALLS ===
             let wg = ctx.createLinearGradient(0, c0.y - wallH, 0, c0.y);
-            wg.addColorStop(0, '#24324f');
-            wg.addColorStop(1, '#1a2540');
+            wg.addColorStop(0, '#4a5060');
+            wg.addColorStop(1, '#424857');
             ctx.fillStyle = wg;
             quad([c3, c0, up(c0, wallH), up(c3, wallH)]);
             ctx.fill();
             wg = ctx.createLinearGradient(0, c0.y - wallH, 0, c1.y);
-            wg.addColorStop(0, '#1f2b47');
-            wg.addColorStop(1, '#162038');
+            wg.addColorStop(0, '#434958');
+            wg.addColorStop(1, '#3b404e');
             ctx.fillStyle = wg;
             quad([c0, c1, up(c1, wallH), up(c0, wallH)]);
             ctx.fill();
             // baseboards & top trim
-            ctx.fillStyle = '#0f172a';
+            ctx.fillStyle = '#353a46';
             quad([c3, c0, up(c0, 7 * z), up(c3, 7 * z)]);
             ctx.fill();
             quad([c0, c1, up(c1, 7 * z), up(c0, 7 * z)]);
             ctx.fill();
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.strokeStyle = 'rgba(200, 190, 175, 0.3)';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(c3.x, c3.y - wallH);
@@ -1727,7 +2070,7 @@
             ctx.lineTo(c1.x, c1.y - wallH);
             ctx.stroke();
             // wall corner edge
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.strokeStyle = 'rgba(200, 200, 205, 0.15)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(c0.x, c0.y);
@@ -1738,20 +2081,20 @@
 
             // Neon brand sign above the pantry
             const pulse = 0.8 + Math.sin(t * 0.004) * 0.2;
-            paintText(2.0, 0.02, WALL_H * 0.66, "SIR JUNERIE • AI HQ", 'y0', `800 ${Math.max(8, Math.round(13 * z))}px Inter, sans-serif`, `rgba(165, 243, 252, ${pulse})`, '#22d3ee');
+            paintText(2.0, 0.02, WALL_H * 0.66, "AGENTIC OFFICE AI HQ", 'y0', `800 ${Math.max(8, Math.round(13 * z))}px Inter, sans-serif`, `rgba(226, 214, 192, ${0.7 + (pulse - 0.8) * 0.5})`);
 
             // Wall clock (real Manila time) + "AI ENGINEER" board on the left wall
             drawWallClock(2.4, wallH);
             const bA = isoToScreen(0.02, 4.1), bB = isoToScreen(0.02, 6.3);
-            ctx.fillStyle = '#e2e8f0';
+            ctx.fillStyle = '#d8d2c6';
             quad([up(bA, wallH * 0.36), up(bB, wallH * 0.36), up(bB, wallH * 0.72), up(bA, wallH * 0.72)]);
             ctx.fill();
-            ctx.strokeStyle = '#94a3b8';
+            ctx.strokeStyle = '#9a9184';
             ctx.lineWidth = 2;
             ctx.stroke();
-            paintText(0.02, 5.2, WALL_H * 0.62, 'BOSS = AI ENGINEER', 'x0', `800 ${Math.max(6, Math.round(7.5 * z))}px Inter, sans-serif`, '#1e3a8a');
+            paintText(0.02, 5.2, WALL_H * 0.62, 'BOSS = AI ENGINEER', 'x0', `800 ${Math.max(6, Math.round(7.5 * z))}px Inter, sans-serif`, '#4a5266');
             // little growth chart on the board
-            ctx.strokeStyle = '#22c55e';
+            ctx.strokeStyle = '#6f9a7a';
             ctx.lineWidth = 2 * z;
             ctx.beginPath();
             [[4.7, 0.42], [5.0, 0.46], [5.3, 0.45], [5.6, 0.52], [5.85, 0.56]].forEach(([gy, hv], i) => {
@@ -1764,12 +2107,12 @@
             const s0 = isoToScreen(SOCIAL_START_X, 0);
             const s1 = isoToScreen(SOCIAL_START_X + SOCIAL_W, 0);
             wg = ctx.createLinearGradient(0, s0.y - wallH, 0, s1.y);
-            wg.addColorStop(0, '#3b0f78');
-            wg.addColorStop(1, '#260a52');
+            wg.addColorStop(0, '#564a5e');
+            wg.addColorStop(1, '#4b4153');
             ctx.fillStyle = wg;
             quad([s0, s1, up(s1, wallH), up(s0, wallH)]);
             ctx.fill();
-            ctx.strokeStyle = 'rgba(232, 121, 249, 0.5)';
+            ctx.strokeStyle = 'rgba(205, 185, 210, 0.3)';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(s0.x, s0.y - wallH);
@@ -1778,30 +2121,34 @@
             for (let i = 0; i < 4; i++) {
                 const aS = isoToScreen(SOCIAL_START_X + 0.5 + i * 1.05, 0.05);
                 const aE = isoToScreen(SOCIAL_START_X + 1.25 + i * 1.05, 0.05);
-                ctx.fillStyle = i % 2 === 0 ? '#4c1d95' : '#581c87';
+                ctx.fillStyle = i % 2 === 0 ? '#625569' : '#6a5c70';
                 quad([up(aS, wallH * 0.22), up(aE, wallH * 0.22), up(aE, wallH * 0.52), up(aS, wallH * 0.52)]);
                 ctx.fill();
             }
             const neonPos = isoToScreen(SOCIAL_START_X + 2.4, 0.06);
-            drawNeonSign(neonPos.x, neonPos.y - wallH * 0.8, '● ON AIR', '#fb7185', 'rgba(244, 63, 94, 0.25)', 0.75 + Math.sin(t * 0.006) * 0.25);
+            ctx.save();
+            ctx.translate(neonPos.x, neonPos.y - wallH * 0.8);
+            ctx.transform(0.894, 0.447, 0, 1, 0, 0);
+            drawNeonSign(0, 0, '● ON AIR', '#c98a8f', 'rgba(140, 80, 88, 0.35)', 0.75 + Math.sin(t * 0.006) * 0.25);
+            ctx.restore();
 
             // === FLOORS ===
-            floorTiles(0, 0, GRID_W, GRID_H, '#d5dce7', '#e4e9f1', 'rgba(100, 116, 139, 0.22)');
-            floorTiles(SOCIAL_START_X, 0, SOCIAL_W, SOCIAL_H, '#3b0764', '#4a044e', 'rgba(232, 121, 249, 0.24)');
-            floorTiles(IT_X, IT_Y, IT_W, IT_H, '#0c1f1b', '#10291f', 'rgba(34, 197, 94, 0.28)');
+            floorTiles(0, 0, GRID_W, GRID_H, '#8d8578', '#958d80', 'rgba(60, 52, 44, 0.16)');
+            floorTiles(SOCIAL_START_X, 0, SOCIAL_W, SOCIAL_H, '#6b5f70', '#726676', 'rgba(40, 30, 45, 0.18)');
+            floorTiles(IT_X, IT_Y, IT_W, IT_H, '#5a665f', '#606d65', 'rgba(30, 40, 35, 0.18)');
 
             // doorways
-            floorRect(GRID_W, 2, SOCIAL_START_X - GRID_W, 2, '#a855f7', 0.55);
-            floorRect(10.0, SOCIAL_H, 1.6, IT_Y - SOCIAL_H, '#14b8a6', 0.55);
+            floorRect(GRID_W, 2, SOCIAL_START_X - GRID_W, 2, '#7d7282', 0.8);
+            floorRect(10.0, SOCIAL_H, 1.6, IT_Y - SOCIAL_H, '#6e7d74', 0.8);
 
             // rugs
-            floorRect(0.5, 4.0, 2.3, 2.5, '#0e7490', 0.5);
-            floorRect(0.65, 4.15, 2.0, 2.2, '#155e75', 0.45);
-            floorRect(5.95, 0.95, 1.4, 2.1, '#334155', 0.3);
+            floorRect(0.5, 4.0, 2.3, 2.5, '#6f7f86', 0.55);
+            floorRect(0.65, 4.15, 2.0, 2.2, '#65747b', 0.45);
+            floorRect(5.95, 0.95, 1.4, 2.1, '#5c5650', 0.3);
 
             // glowing cable lines in IT floor
             const cablePulse = 0.25 + 0.25 * Math.sin(t * 0.003);
-            ctx.strokeStyle = `rgba(34, 197, 94, ${cablePulse + 0.2})`;
+            ctx.strokeStyle = `rgba(150, 185, 160, ${cablePulse * 0.5 + 0.15})`;
             ctx.lineWidth = 1.6 * z;
             ctx.beginPath();
             let cp = isoToScreen(IT_X + 0.4, IT_Y + 1.2);
@@ -1812,21 +2159,24 @@
 
             // floor labels
             const labelFont = `900 ${Math.max(9, Math.round(20 * z))}px Inter, sans-serif`;
-            paintText(3.2, 7.45, 0, 'MAIN OFFICE', 'floor', labelFont, 'rgba(30, 64, 175, 0.16)');
-            paintText(11.2, 5.4, 0, 'SOCIAL STUDIO', 'floor', labelFont, 'rgba(244, 114, 182, 0.22)');
-            paintText(11.0, 9.95, 0, 'IT DEPARTMENT', 'floor', labelFont, 'rgba(74, 222, 128, 0.22)');
+            paintText(3.2, 7.45, 0, 'MAIN OFFICE', 'floor', labelFont, 'rgba(50, 44, 38, 0.14)');
+            paintText(11.2, 5.4, 0, 'SOCIAL STUDIO', 'floor', labelFont, 'rgba(40, 30, 45, 0.18)');
+            paintText(11.0, 12.9, 0, 'IT DEPARTMENT', 'floor', labelFont, 'rgba(30, 40, 35, 0.18)');
 
             // rims
-            floorRim(0, 0, GRID_W, GRID_H, '#1d4ed8', '#1e40af');
-            floorRim(SOCIAL_START_X, 0, SOCIAL_W, SOCIAL_H, '#c026d3', '#a21caf');
-            floorRim(IT_X, IT_Y, IT_W, IT_H, '#16a34a', '#15803d');
+            floorRim(0, 0, GRID_W, GRID_H, '#5f584f', '#544e46');
+            floorRim(SOCIAL_START_X, 0, SOCIAL_W, SOCIAL_H, '#54495a', '#4a4050');
+            floorRim(IT_X, IT_Y, IT_W, IT_H, '#46514b', '#3e4842');
+
+            // === SPORT AREA & AREA WALLS ===
+            drawSportArea();
 
             // === MAIN OFFICE FURNITURE ===
             drawCoffeePantry();
 
             // Bookshelf on left wall
-            drawIsoBox(0.08, 6.5, 0.42, 1.3, 70, '#78350f', '#92400e', '#451a03');
-            const bookColors = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316'];
+            drawIsoBox(0.08, 6.5, 0.42, 1.3, 70, '#7a6352', '#8a7160', '#5e4c40');
+            const bookColors = ['#b07f78', '#7d93ad', '#86a48a', '#c9b47e', '#9a88a8', '#c29a7a'];
             [16, 34, 52].forEach((lvl, li) => {
                 for (let k = 0; k < 5; k++) {
                     drawIsoBox(0.5, 6.58 + k * 0.23, 0.03, 0.15, 12 + ((k + li) % 3) * 2, bookColors[(k + li * 2) % 6], bookColors[(k + li * 2) % 6], bookColors[(k + li * 2 + 1) % 6], lvl);
@@ -1834,15 +2184,15 @@
             });
 
             // Lounge sofa, cushions & coffee table
-            drawIsoBox(0.7, 4.3, 0.8, 1.9, 14, '#2563eb', '#1d4ed8', '#1e3a8a');
-            drawIsoBox(0.7, 4.3, 0.25, 1.9, 18, '#3b82f6', '#2563eb', '#1e40af', 14);
-            drawIsoBox(0.7, 4.3, 0.8, 0.18, 10, '#3b82f6', '#1d4ed8', '#1e40af', 14);
-            drawIsoBox(0.7, 6.02, 0.8, 0.18, 10, '#3b82f6', '#1d4ed8', '#1e40af', 14);
-            drawIsoBox(1.0, 4.6, 0.3, 0.35, 6, '#f472b6', '#db2777', '#be185d', 14);
-            drawIsoBox(1.0, 5.55, 0.3, 0.35, 6, '#facc15', '#ca8a04', '#a16207', 14);
-            drawIsoBox(1.85, 4.65, 0.55, 1.1, 4, '#b45309', '#92400e', '#78350f', 9);
-            drawIsoBox(1.9, 4.7, 0.06, 0.06, 9, '#451a03', '#451a03', '#451a03');
-            drawIsoBox(2.3, 5.65, 0.06, 0.06, 9, '#451a03', '#451a03', '#451a03');
+            drawIsoBox(0.7, 4.3, 0.8, 1.9, 14, '#6f84a0', '#62768f', '#55677e');
+            drawIsoBox(0.7, 4.3, 0.25, 1.9, 18, '#7b90ab', '#6f84a0', '#5e7089', 14);
+            drawIsoBox(0.7, 4.3, 0.8, 0.18, 10, '#7b90ab', '#62768f', '#5e7089', 14);
+            drawIsoBox(0.7, 6.02, 0.8, 0.18, 10, '#7b90ab', '#62768f', '#5e7089', 14);
+            drawIsoBox(1.0, 4.6, 0.3, 0.35, 6, '#c49a9e', '#ad868a', '#977377', 14);
+            drawIsoBox(1.0, 5.55, 0.3, 0.35, 6, '#d1bc8a', '#b9a676', '#a39265', 14);
+            drawIsoBox(1.85, 4.65, 0.55, 1.1, 4, '#9c7b62', '#866a55', '#735b49', 9);
+            drawIsoBox(1.9, 4.7, 0.06, 0.06, 9, '#5e4c40', '#5e4c40', '#5e4c40');
+            drawIsoBox(2.3, 5.65, 0.06, 0.06, 9, '#5e4c40', '#5e4c40', '#5e4c40');
             drawIsoBox(2.0, 5.0, 0.14, 0.14, 5, '#fef3c7', '#f8fafc', '#e2e8f0', 13);
 
             // Workstations
@@ -1852,17 +2202,17 @@
             });
 
             // Meeting room: table, chairs, glass partition
-            [[6.25, 0.75], [6.75, 0.75], [6.25, 3.0], [6.75, 3.0]].forEach(([gx, gy]) => drawIsoBox(gx, gy, 0.3, 0.3, 12, '#475569', '#334155', '#1e293b'));
-            drawIsoBox(6.1, 1.1, 1.1, 1.8, 4, '#a16207', '#78350f', '#92400e', 16);
-            drawIsoBox(6.55, 1.9, 0.2, 0.2, 16, '#334155', '#1e293b', '#0f172a');
+            [[6.25, 0.75], [6.75, 0.75], [6.25, 3.0], [6.75, 3.0]].forEach(([gx, gy]) => drawIsoBox(gx, gy, 0.3, 0.3, 12, '#5d6370', '#4e5461', '#434855'));
+            drawIsoBox(6.1, 1.1, 1.1, 1.8, 4, '#9c7b62', '#7a604d', '#866a55', 16);
+            drawIsoBox(6.55, 1.9, 0.2, 0.2, 16, '#4e5461', '#434855', '#393e4a');
             drawIsoBox(6.4, 1.6, 0.25, 0.18, 2, '#e2e8f0', '#cbd5e1', '#94a3b8', 20);
             const g0 = isoToScreen(5.7, 0.8);
             const g1 = isoToScreen(5.7, 3.2);
             const gh = 68 * z;
-            ctx.fillStyle = 'rgba(186, 230, 253, 0.18)';
+            ctx.fillStyle = 'rgba(200, 210, 215, 0.12)';
             quad([g0, g1, up(g1, gh), up(g0, gh)]);
             ctx.fill();
-            ctx.strokeStyle = 'rgba(224, 242, 254, 0.6)';
+            ctx.strokeStyle = 'rgba(220, 222, 225, 0.3)';
             ctx.lineWidth = 1.2;
             ctx.stroke();
 
@@ -1890,9 +2240,9 @@
             ctx.lineTo(rlPos.x, rlPos.y - 46 * z);
             ctx.stroke();
             ctx.save();
-            ctx.shadowColor = '#fef08a';
-            ctx.shadowBlur = 14 * z;
-            ctx.strokeStyle = '#fef08a';
+            ctx.shadowColor = '#e8dcc0';
+            ctx.shadowBlur = 4 * z;
+            ctx.strokeStyle = '#e3d8bf';
             ctx.lineWidth = 3.2 * z;
             ctx.beginPath();
             ctx.arc(rlPos.x, rlPos.y - 54 * z, 9 * z, 0, Math.PI * 2);
@@ -1907,7 +2257,7 @@
             ctx.lineTo(camPos.x, camPos.y - 30 * z);
             ctx.lineTo(camPos.x + 8 * z, camPos.y + 4 * z);
             ctx.stroke();
-            drawIsoBox(SOCIAL_START_X + 0.95, 4.75, 0.3, 0.24, 10, '#1e293b', '#0f172a', '#f43f5e', 28);
+            drawIsoBox(SOCIAL_START_X + 0.95, 4.75, 0.3, 0.24, 10, '#4a4f5a', '#3e434d', '#a87a7e', 28);
             drawPlant(SOCIAL_START_X + 4.2, 0.6);
             // Mic's podcast stand + ON AIR light
             BOTS.filter(b => b.dept === 'host').forEach(b => {
@@ -1923,36 +2273,42 @@
                 ctx.beginPath();
                 ctx.ellipse(ms.x - 9 * z, ms.y - 42 * z, 3.5 * z, 5 * z, -0.6, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.fillStyle = isLiveMode && Math.sin(t * 0.008) > -0.3 ? '#f43f5e' : '#475569';
+                ctx.fillStyle = isLiveMode && Math.sin(t * 0.008) > -0.3 ? '#c98a8f' : '#5d6370';
                 ctx.beginPath();
                 ctx.arc(ms.x + 10 * z, ms.y - 44 * z, 3.5 * z, 0, Math.PI * 2);
                 ctx.fill();
             });
 
             // === IT DEPARTMENT ===
-            const itTint = 'rgba(45, 212, 191, 0.12)';
+            const itTint = 'rgba(170, 195, 185, 0.10)';
             drawGlassPartition(IT_X, IT_Y, IT_X, IT_Y + IT_H, 18, itTint);
             drawGlassPartition(IT_X, IT_Y, 10.0, IT_Y, 18, itTint);
             drawGlassPartition(11.6, IT_Y, IT_X + IT_W, IT_Y, 18, itTint);
-            [[11.85, 0], [12.55, 1]].forEach(([gx, i]) => drawServerRack(gx, IT_Y + 0.15, i));
+            [[10.5, 0], [11.2, 1]].forEach(([gy, i]) => drawServerRack(IT_X + 0.1, gy, i));
             BOTS.filter(b => b.dept === 'it').forEach(b => {
                 drawOfficeChair(b.deskPos.gx + 0.05, b.deskPos.gy + 0.3, b.color);
-                drawWorkstation(b.deskPos.gx + 0.55, b.deskPos.gy - 0.1, '#22c55e', 3);
+                drawWorkstation(b.deskPos.gx + 0.55, b.deskPos.gy - 0.1, '#8fbf9a', 3);
             });
             // ticket monitor stand: "TICKETS 99+"
-            drawIsoBox(8.75, 6.75, 0.12, 0.7, 26, '#0f172a', '#1e293b', '#ef4444', 14);
+            drawIsoBox(8.75, 6.75, 0.12, 0.7, 26, '#3e434d', '#4a4f5a', '#b5807a', 14);
             drawIsoBox(8.78, 7.05, 0.06, 0.1, 14, '#475569', '#334155', '#1e293b');
             // energy drinks & pizza box (always overtime!)
-            drawIsoBox(12.95, 9.75, 0.42, 0.42, 3, '#fbbf24', '#d97706', '#b45309');
-            drawIsoBox(9.25, 10.0, 0.08, 0.08, 7, '#22c55e', '#15803d', '#166534');
-            drawIsoBox(9.4, 10.05, 0.08, 0.08, 7, '#3b82f6', '#1d4ed8', '#1e40af');
-            const itSign = isoToScreen(12.5, IT_Y + 0.4);
-            const flick = Math.sin(t * 0.03) > -0.9 ? 1 : 0.3;
-            drawNeonSign(itSign.x, itSign.y - 84 * z, '🛠️ IT DEPT • BUSY 24/7', '#4ade80', 'rgba(20, 83, 45, 0.75)', flick);
+            drawIsoBox(12.75, 12.3, 0.42, 0.42, 3, '#c9a978', '#b09265', '#9a7f58');
+            drawIsoBox(8.9, 12.5, 0.08, 0.08, 7, '#86a48a', '#728f76', '#627c66');
+            drawIsoBox(9.05, 12.55, 0.08, 0.08, 7, '#7d93ad', '#6a7f98', '#5b6e85');
+            // meeting corner for IT chika
+            floorRect(9.4, 11.0, 3.2, 1.6, '#48564f', 0.6);
+            drawIsoBox(10.6, 11.0, 0.8, 0.6, 12, '#9c7b62', '#7a604d', '#866a55');
+            drawPlant(12.8, 10.8);
 
             // === BOTS (sorted by depth) ===
             botScreenHitboxes = [];
-            [...BOTS].sort((a, b) => (a.x + a.y) - (b.x + b.y)).forEach(drawBot);
+            // Doors are depth-sorted with the bots, so a bot behind a door is drawn behind it
+            [
+                ...BOTS.filter(b => !b.hidden).map(b => ({ depth: b.x + b.y, draw: () => drawBot(b) })),
+                ...DOORS.map(d => ({ depth: (d.x0 + d.x1 + d.y0 + d.y1) / 2, draw: () => drawDoor(d) }))
+            ].sort((a, b) => a.depth - b.depth).forEach(item => item.draw());
+            drawGameBalls();
         }
 
         function drawBot(bot) {
@@ -1980,21 +2336,10 @@
             ctx.stroke();
             ctx.globalAlpha = 1;
 
-            // arms (wave while talking)
-            const talking = !bot.silent && (bot.state === 'CHATTING' || bot.state === 'TALKING TO BOSS' || bot.bubbleTimer > 0);
-            const typing = bot.silent && bot.state === 'WORKING';
+            // arms (drawn after the body, further down)
+            const talking = (bot.state === 'CHATTING' || bot.state === 'TALKING TO BOSS' || bot.bubbleTimer > 0);
+            const typing = bot.dept === 'it' && bot.state === 'WORKING' && bot.bubbleTimer <= 0;
             const wave = talking ? Math.sin(t * 0.012) * 0.7 : (typing ? Math.sin(t * 0.04) * 0.25 : 0);
-            ctx.fillStyle = '#475569';
-            [[-1, 0], [1, wave]].forEach(([side, rot]) => {
-                ctx.save();
-                ctx.translate(pos.x + side * r * 1.02, topY + bodyH * 0.45);
-                ctx.rotate(side * (0.35 + rot));
-                ctx.beginPath();
-                ctx.roundRect(-2.5 * z, 0, 5 * z, 12 * z, 2.5 * z);
-                ctx.fill();
-                ctx.restore();
-            });
-
             // body
             const g = ctx.createLinearGradient(pos.x - r, topY, pos.x + r, topY + bodyH);
             g.addColorStop(0, '#94a3b8');
@@ -2012,6 +2357,33 @@
             ctx.roundRect(pos.x - r * 0.45, topY + bodyH * 0.66, r * 0.9, 3.2 * z, 1.6 * z);
             ctx.fill();
             ctx.globalAlpha = 1;
+
+            // arms and hands: right hand is raised to wave while talking, both tap while typing
+            [-1, 1].forEach(side => {
+                let angle = 0.5; // hanging, a little away from the body
+                if (talking && side === 1) angle = 2.3 + wave * 0.6;
+                else if (typing) angle = 0.55 + wave * side;
+                ctx.save();
+                ctx.translate(pos.x + side * r * 0.86, topY + bodyH * 0.5);
+                ctx.rotate(-side * angle); // canvas turns clockwise, so this swings outwards
+                ctx.fillStyle = '#64748b';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1 * z;
+                ctx.beginPath();
+                ctx.roundRect(-2.6 * z, 0, 5.2 * z, 12 * z, 2.6 * z);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = bot.color;
+                ctx.beginPath(); // thumb
+                ctx.arc(-side * 3.4 * z, 12.5 * z, 1.8 * z, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath(); // palm
+                ctx.arc(0, 14 * z, 3.8 * z, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            });
 
             // visor + eyes (blink)
             ctx.fillStyle = '#0b1220';
@@ -2045,7 +2417,7 @@
             ctx.globalAlpha = 1;
 
             // IT headset
-            if (bot.silent) {
+            if (bot.dept === 'it') {
                 ctx.strokeStyle = '#e2e8f0';
                 ctx.lineWidth = 2 * z;
                 ctx.beginPath();
@@ -2077,7 +2449,7 @@
             // status dot
             const dot = bot.host
                 ? (isLiveMode ? (Math.sin(t * 0.01) > 0 ? '#f43f5e' : '#fb7185') : '#64748b')
-                : bot.silent ? '#ef4444' : (bot.state === 'WORKING' ? '#22c55e' : (bot.state === 'RESEARCHING' ? '#38bdf8' : '#f59e0b'));
+                : (bot.state === 'WORKING' ? '#22c55e' : (bot.state === 'RESEARCHING' ? '#38bdf8' : '#f59e0b'));
             ctx.fillStyle = dot;
             ctx.beginPath();
             ctx.arc(pos.x + badgeW / 2 - 1, badgeY + 1, 3, 0, Math.PI * 2);
@@ -2170,12 +2542,16 @@
                 const dy = bot.ty - bot.y;
                 const dist = Math.hypot(dx, dy);
                 if (dist > 0.03) {
-                    bot.x += (dx / dist) * 0.025;
-                    bot.y += (dy / dist) * 0.025;
-                    if (activeChatBotId !== bot.id && bot.state !== 'CHATTING' && bot.state !== 'RESEARCHING') {
+                    const step = nextStep(bot);
+                    const sx = step.gx - bot.x, sy = step.gy - bot.y;
+                    const len = Math.hypot(sx, sy) || 1;
+                    const move = Math.min(0.025, len);
+                    bot.x += (sx / len) * move;
+                    bot.y += (sy / len) * move;
+                    if (activeChatBotId !== bot.id && !['CHATTING', 'RESEARCHING', 'PLAYING', 'COFFEE BREAK'].includes(bot.state)) {
                         bot.state = 'WALKING';
                     }
-                } else if (activeChatBotId !== bot.id && bot.bubbleTimer <= 0 && bot.state !== 'WORKING') {
+                } else if (!bot.game && !bot.inChika && activeChatBotId !== bot.id && bot.bubbleTimer <= 0 && bot.state !== 'WORKING') {
                     bot.state = 'WORKING';
                     bot.tx = bot.deskPos.gx;
                     bot.ty = bot.deskPos.gy;
@@ -2184,9 +2560,9 @@
         }
 
         // IT Department busy routine: someone always runs to a server rack
-        const IT_RACK_SPOTS = [{ gx: 12.15, gy: 7.3 }, { gx: 12.85, gy: 7.3 }];
+        const IT_RACK_SPOTS = [{ gx: 9.4, gy: 10.8 }, { gx: 9.4, gy: 11.5 }];
         function itBusyRoutine() {
-            const idle = BOTS.filter(b => b.silent && b.state === 'WORKING' && b.bubbleTimer <= 0);
+            const idle = BOTS.filter(b => !b.hidden && b.dept === 'it' && b.state === 'WORKING' && b.bubbleTimer <= 0);
             if (idle.length === 0) return;
             const bot = idle[Math.floor(Math.random() * idle.length)];
             const spot = IT_RACK_SPOTS[Math.floor(Math.random() * IT_RACK_SPOTS.length)];
@@ -2197,10 +2573,230 @@
             bot.bubbleTimer = 220;
         }
 
+        // =========================================================================
+        // SPORT AREA, DOORS & GAMES
+        // =========================================================================
+        // The areas form a line: sport - main - social - it. Each neighbouring pair shares one door.
+        const AREA_CHAIN = ['sport', 'main', 'social', 'it'];
+        const DOORS = [
+            { a: 'sport', b: 'main', x0: 3.4, y0: SPORT_Y, x1: 5.0, y1: SPORT_Y, open: 0,
+              side: { sport: { gx: 4.2, gy: 9.0 }, main: { gx: 4.2, gy: 7.6 } } },
+            { a: 'main', b: 'social', x0: SOCIAL_START_X, y0: 2, x1: SOCIAL_START_X, y1: 4, open: 0,
+              side: { main: { gx: 7.6, gy: 3.0 }, social: { gx: 9.0, gy: 3.0 } } },
+            { a: 'social', b: 'it', x0: 10.0, y0: IT_Y, x1: 11.6, y1: IT_Y, open: 0,
+              side: { social: { gx: 10.8, gy: 5.8 }, it: { gx: 10.8, gy: 7.0 } } }
+        ];
+
+        function areaOf(gx, gy) {
+            if (gx >= 8.2) return gy >= 6.2 ? 'it' : 'social';
+            return gy >= 8.2 ? 'sport' : 'main';
+        }
+
+        // Where to walk right now: straight to the target, or first through the next door
+        function nextStep(bot) {
+            if (bot.via && Math.hypot(bot.via.gx - bot.x, bot.via.gy - bot.y) <= 0.05) bot.via = null;
+            if (bot.via) return bot.via; // halfway through a door: finish crossing
+            const here = areaOf(bot.x, bot.y), goal = areaOf(bot.tx, bot.ty);
+            if (here === goal) return { gx: bot.tx, gy: bot.ty };
+            const next = AREA_CHAIN[AREA_CHAIN.indexOf(here) + Math.sign(AREA_CHAIN.indexOf(goal) - AREA_CHAIN.indexOf(here))];
+            const door = DOORS.find(d => (d.a === here && d.b === next) || (d.b === here && d.a === next));
+            const near = door.side[here];
+            if (Math.hypot(near.gx - bot.x, near.gy - bot.y) > 0.05) return near;
+            bot.via = door.side[next];
+            return bot.via;
+        }
+
+        // Sliding glass door: opens while a bot is close, closes after it passes
+        function drawDoor(door) {
+            const z = cam.zoom;
+            const cx = (door.x0 + door.x1) / 2, cy = (door.y0 + door.y1) / 2;
+            const near = BOTS.some(b => !b.hidden && Math.hypot(b.x - cx, b.y - cy) < 1.15);
+            door.open = Math.max(0, Math.min(1, door.open + (near ? 0.07 : -0.05)));
+            const at = f => isoToScreen(door.x0 + (door.x1 - door.x0) * f, door.y0 + (door.y1 - door.y0) * f);
+            const h = 56 * z;
+            const leaf = 0.5 - door.open * 0.42;
+            [[0, leaf], [1 - leaf, 1]].forEach(([from, to]) => {
+                const a = at(from), b = at(to);
+                ctx.fillStyle = 'rgba(160, 205, 225, 0.30)';
+                quad([a, b, up(b, h), up(a, h)]);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(210, 235, 245, 0.75)';
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+            });
+            // frame and status light (green = open)
+            const a = at(0), b = at(1);
+            ctx.strokeStyle = '#c9b79a';
+            ctx.lineWidth = 3 * z;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(a.x, a.y - h - 3 * z);
+            ctx.lineTo(b.x, b.y - h - 3 * z);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+            const mid = up(at(0.5), h + 8 * z);
+            ctx.fillStyle = door.open > 0.5 ? '#4ade80' : '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(mid.x, mid.y, 2.6 * z, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawSportArea() {
+            const z = cam.zoom;
+            floorTiles(SPORT_X, SPORT_Y, SPORT_W, SPORT_H, '#a9825a', '#b28a61', 'rgba(70, 45, 25, 0.2)');
+            floorRim(SPORT_X, SPORT_Y, SPORT_W, SPORT_H, '#6e5238', '#5f4630');
+            floorRect(3.4, GRID_H, 1.6, SPORT_Y - GRID_H, '#b28a61', 0.9);
+            paintText(2.6, 12.8, 0, 'SPORT AREA', 'floor', `900 ${Math.max(9, Math.round(20 * z))}px Inter, sans-serif`, 'rgba(60, 38, 20, 0.28)');
+
+            // low glass walls between the areas, with a gap at each door
+            const glass = 'rgba(190, 215, 225, 0.12)';
+            drawGlassPartition(SPORT_X, SPORT_Y, 3.4, SPORT_Y, 26, glass);
+            drawGlassPartition(5.0, SPORT_Y, SPORT_X + SPORT_W, SPORT_Y, 26, glass);
+            drawGlassPartition(SOCIAL_START_X, 0, SOCIAL_START_X, 2, 34, glass);
+            drawGlassPartition(SOCIAL_START_X, 4, SOCIAL_START_X, SOCIAL_H, 34, glass);
+
+            // basketball court lines
+            ctx.strokeStyle = 'rgba(255, 245, 230, 0.6)';
+            ctx.lineWidth = 2 * z;
+            quad([isoToScreen(5.9, 10.1), isoToScreen(7.8, 10.1), isoToScreen(7.8, 11.7), isoToScreen(5.9, 11.7)]);
+            ctx.stroke();
+            ctx.beginPath();
+            for (let i = 0; i <= 20; i++) {
+                const ang = Math.PI / 2 + Math.PI * i / 20;
+                const q = isoToScreen(7.8 + Math.cos(ang) * 2.9, 10.9 + Math.sin(ang) * 2.0);
+                if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+            }
+            ctx.stroke();
+            // hoop: pole, backboard, rim and net
+            drawIsoBox(7.6, 10.84, 0.12, 0.12, 74, '#4a4f5a', '#3e434d', '#565c69');
+            const bl = isoToScreen(7.55, 10.45), br = isoToScreen(7.55, 11.35);
+            ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+            quad([up(bl, 66 * z), up(br, 66 * z), up(br, 100 * z), up(bl, 100 * z)]);
+            ctx.fill();
+            ctx.strokeStyle = '#ef4444';
+            ctx.stroke();
+            const rim = up(isoToScreen(7.2, 10.9), 72 * z);
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 2.6 * z;
+            ctx.beginPath();
+            ctx.ellipse(rim.x, rim.y, 11 * z, 5 * z, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            [-9, -3, 3, 9].forEach(dx => {
+                ctx.moveTo(rim.x + dx * z, rim.y + 3 * z);
+                ctx.lineTo(rim.x + dx * 0.55 * z, rim.y + 16 * z);
+            });
+            ctx.stroke();
+
+            // ping pong table
+            [[1.4, 10.3], [3.1, 10.3], [1.4, 11.2], [3.1, 11.2]].forEach(([gx, gy]) => drawIsoBox(gx, gy, 0.1, 0.1, 15, '#3e434d', '#343843', '#4a4f5a'));
+            drawIsoBox(1.3, 10.2, 2.0, 1.2, 3, '#2f7d5c', '#24624a', '#1f5640', 15);
+            drawIsoBox(2.28, 10.15, 0.04, 1.3, 8, '#f8fafc', '#e2e8f0', '#cbd5e1', 18);
+
+            // bench and plants
+            drawIsoBox(1.0, 12.3, 1.6, 0.45, 12, '#7b90ab', '#62768f', '#55677e');
+            drawPlant(0.3, 8.9);
+            drawPlant(7.4, 12.6, 1.1);
+        }
+
+        const GAMES = [
+            { id: 'pingpong', emoji: '🏓', spots: [{ gx: 0.85, gy: 10.8 }, { gx: 3.8, gy: 10.8 }], players: [], until: 0, restUntil: 0 },
+            { id: 'basketball', emoji: '🏀', spots: [{ gx: 5.3, gy: 10.9 }, { gx: 6.2, gy: 12.3 }], players: [], until: 0, restUntil: 6000 }
+        ];
+
+        function endGame(game, now) {
+            game.players.forEach((bot, i) => {
+                bot.game = null;
+                const spot = game.spots[i];
+                // only send back bots that were not already called away by a chika or the visitor
+                if (bot.tx === spot.gx && bot.ty === spot.gy && activeChatBotId !== bot.id) {
+                    bot.tx = bot.deskPos.gx;
+                    bot.ty = bot.deskPos.gy;
+                    bot.state = 'WALKING';
+                }
+            });
+            game.players = [];
+            game.restUntil = now + 8000 + Math.random() * 8000;
+        }
+
+        const pageStart = Date.now();
+        function updateGames() {
+            const now = Date.now();
+            GAMES.forEach(game => {
+                if (game.players.length) {
+                    const left = game.players.some((bot, i) => bot.tx !== game.spots[i].gx || bot.ty !== game.spots[i].gy || activeChatBotId === bot.id);
+                    if (left || now > game.until) endGame(game, now);
+                    return;
+                }
+                if (now < game.restUntil || now - pageStart < 4000) return;
+                const idle = BOTS.filter(b => !b.hidden && !b.game && b.state === 'WORKING' && b.bubbleTimer <= 0 && activeChatBotId !== b.id && !(b.host && isLiveMode));
+                if (idle.length < 2) return;
+                idle.sort(() => Math.random() - 0.5);
+                game.players = idle.slice(0, 2);
+                game.until = now + 45000;
+                game.players.forEach((bot, i) => {
+                    bot.game = game;
+                    bot.state = 'PLAYING';
+                    bot.tx = game.spots[i].gx;
+                    bot.ty = game.spots[i].gy;
+                    bot.bubbleText = game.emoji;
+                    bot.bubbleTimer = 150;
+                });
+                speak(game.players[0], `${game.emoji} ${game.players[1].name}, laro muna!`, `${game.emoji} ${game.players[0].name} at ${game.players[1].name}: laro muna!`);
+            });
+        }
+
+        // Balls move only once both players have arrived
+        function drawGameBalls() {
+            const z = cam.zoom;
+            const t = Date.now();
+            GAMES.forEach(game => {
+                if (game.players.length < 2 || game.players.some(b => Math.hypot(b.x - b.tx, b.y - b.ty) > 0.1)) return;
+                let gx, gy, height, radius, color;
+                if (game.id === 'pingpong') {
+                    const phase = (t % 1400) / 700;              // 0..2: there and back
+                    const f = phase < 1 ? phase : 2 - phase;
+                    gx = 1.45 + 1.7 * f;
+                    gy = 10.8 + Math.sin(t * 0.002) * 0.25;
+                    height = 24 + Math.abs(Math.sin(f * Math.PI * 2)) * 16;
+                    radius = 2.8; color = '#ffffff';
+                } else {
+                    const f = (t % 2600) / 2600;
+                    const [from, to] = game.spots;
+                    const lerp = (a, b, k) => a + (b - a) * k;
+                    if (f < 0.45) {                              // shot to the rim
+                        const k = f / 0.45;
+                        gx = lerp(from.gx, 7.2, k); gy = lerp(from.gy, 10.9, k);
+                        height = lerp(30, 76, k) + Math.sin(k * Math.PI) * 55;
+                    } else if (f < 0.75) {                       // rebound
+                        const k = (f - 0.45) / 0.3;
+                        gx = lerp(7.2, to.gx, k); gy = lerp(10.9, to.gy, k);
+                        height = lerp(72, 24, k);
+                    } else {                                     // pass back
+                        const k = (f - 0.75) / 0.25;
+                        gx = lerp(to.gx, from.gx, k); gy = lerp(to.gy, from.gy, k);
+                        height = 26 + Math.sin(k * Math.PI) * 14;
+                    }
+                    radius = 6.5; color = '#f97316';
+                }
+                const q = up(isoToScreen(gx, gy), height * z);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(q.x, q.y, radius * z, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+        }
+
         let renderErrorShown = false;
         function animationLoop() {
             try {
                 if (!isFinite(cam.x) || !isFinite(cam.y) || !isFinite(cam.zoom) || cam.zoom <= 0) resetCamera();
+                updateGames();
                 updateBots();
                 drawOfficeScene();
             } catch (e) {
@@ -2315,7 +2911,7 @@
                     : ['Mag-comment ka sa FB Live, ise-shout out kita! 🎙️', 'LIVE tayo ngayon! Comment na sa Facebook! 🔴'])
                 : (langMode === 'english'
                     ? ['💤 Off air... I only talk when Boss goes LIVE on Facebook!', '🎙️ Mic check... no live show yet!']
-                    : ['💤 Off air pa ako... magsasalita lang ako kapag LIVE si Boss sa Facebook!', '🎙️ Mic test... wala pang live ngayon!']);
+                    : ['💤 Off air pa ako, wala munang chat. Kita-kits sa Live!', '🎙️ Mic test... wala pang live ngayon!']);
             bot.bubbleText = lines[Math.floor(Math.random() * lines.length)];
             bot.bubbleTimer = 260;
         }
@@ -2552,8 +3148,7 @@
         function botSay(id, text) {
             const bot = BOTS.find(b => b.id === id);
             if (!bot) return;
-            bot.bubbleText = text; bot.bubbleTimer = 360;
-            appendCommsLog(`${bot.emoji} ${bot.name}: "${text}"`);
+            speak(bot, text);
         }
         async function pollGoal() {
             try {
@@ -2628,14 +3223,8 @@
                 if (fbLast && fbLast.date === d.date) {
                     const newC = d.comments - fbLast.comments, newM = d.messages - fbLast.messages;
                     const verb = d.mode === 'auto' ? 'sinagot' : 'nag-draft ng sagot sa';
-                    const say = (id, text) => {
-                        const bot = BOTS.find(b => b.id === id);
-                        if (!bot) return;
-                        bot.bubbleText = text; bot.bubbleTimer = 360;
-                        appendCommsLog(`${bot.emoji} ${bot.name}: "${text}"`);
-                    };
-                    if (newC > 0) say('dex', `Boss! ${verb} ko ang ${newC} bagong comment sa FB Page! 💬 Total ngayong araw: ${d.comments}`);
-                    if (newM > 0) setTimeout(() => say('zara', `May ${newM} bagong message sa Page, ${verb} ko na! 📩`), newC > 0 ? 4000 : 0);
+                    if (newC > 0) botSay('dex', `Boss! ${verb} ko ang ${newC} bagong comment sa FB Page! 💬 Total ngayong araw: ${d.comments}`);
+                    if (newM > 0) botSay('zara', `May ${newM} bagong message sa Page, ${verb} ko na! 📩`);
                 }
                 fbLast = d;
             } catch {}
@@ -2665,6 +3254,359 @@
                     el.className = 'bg-slate-900/70 rounded-lg p-2 whitespace-pre-line';
                 });
             } catch { out.textContent = '⚠️ Hindi maabot ang server.'; }
+        }
+
+        async function adminIg(action) {
+            const out = document.getElementById('adminIgOut');
+            out.textContent = 'Sandali...';
+            try {
+                const res = await fetch('/api/ig/' + action, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: adminPin() })
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!d.ok) { out.textContent = '⚠️ ' + (d.error || d.reason || 'Error'); return; }
+                out.innerHTML = '';
+                const line = (text) => { const el = document.createElement('div'); el.textContent = text; out.appendChild(el); return el; };
+                if (action === 'connect') {
+                    const a = document.createElement('a');
+                    a.href = d.authorizeUrl; a.target = '_blank'; a.rel = 'noopener';
+                    a.className = 'block text-center py-1.5 rounded-lg bg-pink-600 hover:bg-pink-500 font-bold text-white';
+                    a.textContent = '➜ Buksan ang Instagram para payagan (10 min)';
+                    out.appendChild(a);
+                    return;
+                }
+                if (action === 'run') {
+                    line(d.reason ? `ℹ️ ${d.reason}` : `✅ ${d.account} • Mode: ${d.mode} • Posts: ${d.posts} • Comments: ${d.checked} • ${d.mode === 'auto' ? 'na-post' : 'na-draft'}: ${d.mode === 'auto' ? d.posted : d.drafted}`);
+                    (d.notes || []).forEach(n => { const el = line('• ' + n); el.className = 'text-slate-400'; });
+                    return;
+                }
+                if (d.login === 'facebook') {
+                    line(d.connected ? `✅ Connected (Facebook login, Page token): ${d.account || '?'}` : `❌ ${d.problem || 'Walang FB_PAGE_TOKEN.'}`);
+                } else {
+                    line(d.connected ? `✅ Connected: ${d.account || '?'} • token hanggang ${new Date(d.tokenExpiresAt).toLocaleDateString('en-PH')}` : (d.configured ? '❌ Hindi pa connected — pindutin ang Connect Instagram.' : '❌ Walang IG_APP_ID / IG_APP_SECRET sa Cloudflare.'));
+                }
+                line(`Mode: ${d.mode.toUpperCase()} • Webhook: ${d.webhook ? 'may verify token' : 'wala pa'} • Polling: ${d.poll ? 'on' : 'off'} • Sagot ngayon: ${d.repliesToday} • AI na natitira: ${d.budgetLeft}`);
+                if (!d.log.length) line('Wala pang na-handle na comment.');
+                d.log.forEach(x => {
+                    const el = line(`#${x.commentId} @${x.author || '?'} (${x.source}) → ${x.status}${x.who ? ' — ' + x.who : ''}${x.reply ? '\n➜ ' + x.reply : ''}`);
+                    el.className = 'bg-slate-900/70 rounded-lg p-2 whitespace-pre-line';
+                });
+            } catch { out.textContent = '⚠️ Hindi maabot ang server.'; }
+        }
+
+        // ---- Admin Dashboard: every bot's task, last/next run, and problems ----
+        let adminDashTimer = null;
+        function admAgo(isoText) {
+            if (!isoText) return 'wala pang tala';
+            const t = Date.parse(isoText);
+            const mins = Math.round((Date.now() - t) / 60000);
+            const abs = new Date(t).toLocaleString('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+            if (mins < 0) {
+                const m = -mins;
+                return (m < 60 ? 'sa loob ng ' + m + ' min' : 'sa loob ng ' + Math.round(m / 60) + ' oras') + ' (' + abs + ')';
+            }
+            if (mins < 1) return 'ngayon lang (' + abs + ')';
+            if (mins < 60) return mins + ' min ang nakalipas (' + abs + ')';
+            if (mins < 48 * 60) return Math.round(mins / 60) + ' oras ang nakalipas (' + abs + ')';
+            return Math.round(mins / 1440) + ' araw ang nakalipas (' + abs + ')';
+        }
+        const ADM_STATE = { ok: '✅ OK', warn: '⚠️ Babala', error: '❌ May problema', off: '⏸ Naka-off' };
+        function renderAdminDashboard(d) {
+            const meta = document.getElementById('adminDashMeta');
+            const probBox = document.getElementById('adminProblems');
+            const botsBox = document.getElementById('adminBots');
+            meta.textContent = 'Na-update: ' + admAgo(d.now) + ' • Queue: ' + (d.queue ? d.queue.total : 0) + ' items';
+            probBox.replaceChildren();
+            const pb = bossEl('div', 'adm-problems' + (d.problems && d.problems.length ? '' : ' ok'));
+            if (d.problems && d.problems.length) {
+                pb.appendChild(bossEl('div', '', '🚨 Mga problema (' + d.problems.length + ')'));
+                const ul = bossEl('ul');
+                d.problems.forEach(p => ul.appendChild(bossEl('li', '', rosterRename(p))));
+                pb.appendChild(ul);
+            } else {
+                pb.textContent = '✅ Walang nakitang problema sa mga bot.';
+            }
+            probBox.appendChild(pb);
+            const missing = Object.entries(d.keys || {}).filter(([, v]) => !v).map(([k]) => k);
+            if (missing.length) probBox.appendChild(bossEl('div', 'adm-meta', 'Hindi naka-set: ' + missing.join(', ')));
+            botsBox.replaceChildren();
+            const stats = document.getElementById('adminStats');
+            stats.hidden = false;
+            stats.replaceChildren(...[['error', 'May problema'], ['warn', 'Babala'], ['ok', 'OK'], ['off', 'Naka-off']].map(([state, label]) => {
+                const tile = bossEl('div', 'adm-stat ' + state);
+                tile.append(bossEl('b', '', String((d.bots || []).filter(b => (ADM_STATE[b.state] ? b.state : 'ok') === state).length)), bossEl('span', '', label));
+                return tile;
+            }));
+            const order = ['error', 'warn', 'ok', 'off'];
+            [...(d.bots || [])].sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state)).forEach(b => {
+                const state = ADM_STATE[b.state] ? b.state : 'ok';
+                const card = bossEl('div', 'adm-card ' + state);
+                const top = bossEl('div', 'adm-card-top');
+                top.appendChild(bossEl('span', '', (b.emoji || '🤖') + ' ' + rosterRename(b.name)));
+                top.appendChild(bossEl('span', 'adm-badge ' + state, ADM_STATE[state]));
+                card.appendChild(top);
+                card.appendChild(bossEl('div', 'adm-task', b.task || ''));
+                const times = [];
+                if (b.lastAt !== undefined) times.push('Huli: ' + admAgo(b.lastAt));
+                if (b.nextAt) times.push('Susunod: ' + admAgo(b.nextAt));
+                if (b.lastAt || b.nextAt) card.appendChild(bossEl('div', 'adm-times', times.join(' • ')));
+                (b.details || []).forEach(t => card.appendChild(bossEl('div', 'adm-detail', '• ' + t)));
+                if (b.problem) card.appendChild(bossEl('div', 'adm-problem', (state === 'warn' ? '⚠️ ' : '❌ ') + b.problem));
+                botsBox.appendChild(card);
+            });
+        }
+        async function adminDashboard() {
+            const meta = document.getElementById('adminDashMeta');
+            if (!adminPin()) { meta.textContent = '🔑 Ilagay muna ang Admin PIN.'; return; }
+            meta.textContent = '⏳ Kinukuha ang status...';
+            try {
+                const res = await fetch('/api/admin/dashboard', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: adminPin() }), cache: 'no-store'
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!d.ok) {
+                    meta.textContent = '⚠️ ' + (d.error || 'Hindi makuha ang status.');
+                    if (res.status === 401 || res.status === 429) { clearInterval(adminDashTimer); adminDashTimer = null; }
+                    return;
+                }
+                renderAdminDashboard(d);
+                // Keep it fresh while the dashboard is open (every 2 minutes).
+                if (!adminDashTimer) adminDashTimer = setInterval(() => {
+                    if (!document.hidden && adminPin()) adminDashboard();
+                }, 120000);
+            } catch {
+                meta.textContent = '⚠️ Hindi maabot ang server.';
+            }
+        }
+
+        // ---- Admin Dashboard: tabs, show/hide, and per-bot task settings ----
+        let adminCfgLoaded = false;
+        function adminShow(show) {
+            document.getElementById('liveAdminPanel').classList.toggle('hidden', !show);
+            document.getElementById('adminOpenBtn').classList.toggle('hidden', show);
+        }
+        function adminTab(name) {
+            document.querySelectorAll('#liveAdminPanel .adm-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+            document.querySelectorAll('#liveAdminPanel .adm-pane').forEach(p => { p.hidden = p.dataset.pane !== name; });
+            if (name === 'tasks' && !adminCfgLoaded) adminConfigLoad();
+            if (name === 'bots' && !document.getElementById('adminRoster').childElementCount) adminBotsCall();
+            if (name === 'boss' && adminPin() && document.getElementById('bossPanel').classList.contains('hidden')) bossCall('list');
+        }
+        async function adminConfigCall(extra) {
+            const res = await fetch('/api/admin/config', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pin: adminPin(), ...(extra || {}) }), cache: 'no-store'
+            });
+            return res.json().catch(() => ({}));
+        }
+        async function adminConfigLoad() {
+            const meta = document.getElementById('adminCfgMeta');
+            if (!adminPin()) { meta.textContent = '🔑 Ilagay muna ang Admin PIN.'; return; }
+            meta.textContent = '⏳ Kinukuha ang settings...';
+            try {
+                const d = await adminConfigCall();
+                if (!d.ok) { meta.textContent = '⚠️ ' + (d.error || 'Hindi makuha ang settings.'); return; }
+                const list = document.getElementById('adminCfgList');
+                const editors = document.getElementById('adminCfgEditors');
+                const current = list.querySelector('.cfg-item.active')?.dataset.bot || d.bots[0]?.id;
+                list.replaceChildren();
+                editors.replaceChildren();
+                d.bots.forEach(bot => {
+                    const item = bossEl('button', 'cfg-item', rosterRename(bot.name));
+                    item.type = 'button';
+                    item.dataset.bot = bot.id;
+                    item.onclick = () => adminCfgSelect(bot.id);
+                    list.appendChild(item);
+                    editors.appendChild(adminCfgEditor(bot));
+                });
+                adminCfgSelect(current);
+                adminCfgLoaded = true;
+                meta.textContent = 'Piliin ang bot, baguhin, tapos I-save. Umaabot sa lahat sa loob ng mga 1 minuto.';
+            } catch { meta.textContent = '⚠️ Hindi maabot ang server.'; }
+        }
+        function adminCfgSelect(id) {
+            document.querySelectorAll('#adminCfgList .cfg-item').forEach(b => b.classList.toggle('active', b.dataset.bot === id));
+            document.querySelectorAll('#adminCfgEditors .cfg-editor').forEach(e => { e.hidden = e.dataset.bot !== id; });
+        }
+        // Builds one bot's form. Only the sections the bot really has are shown.
+        function adminCfgEditor(bot) {
+            const box = bossEl('div', 'cfg-editor');
+            box.dataset.bot = bot.id;
+            box.appendChild(bossEl('div', 'cfg-title', rosterRename(bot.name)));
+            box.appendChild(bossEl('div', 'cfg-label', bot.role + (bot.customized ? ' • ✏️ may binago' : ' • default')));
+            const v = bot.values;
+            const fields = {};
+            const section = (title) => {
+                const sec = bossEl('div', 'cfg-sec');
+                sec.appendChild(bossEl('h4', '', title));
+                box.appendChild(sec);
+                return sec;
+            };
+            const check = (sec, key, label) => {
+                const row = bossEl('label', 'cfg-check');
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.checked = v[key] !== false;
+                row.append(input, bossEl('span', '', label));
+                sec.appendChild(row);
+                fields[key] = () => input.checked;
+            };
+            const text = (sec, key, label, rows, max, placeholder) => {
+                const input = document.createElement(rows ? 'textarea' : 'input');
+                if (rows) input.rows = rows;
+                input.className = 'cfg-field';
+                input.maxLength = max;
+                input.value = v[key] || '';
+                input.placeholder = placeholder || '';
+                const wrap = bossEl('label', '');
+                wrap.append(bossEl('div', 'cfg-label', label), input);
+                sec.appendChild(wrap);
+                fields[key] = () => input.value;
+            };
+            if (bot.has.scan) {
+                const sec = section('🔎 News scan');
+                check(sec, 'scanEnabled', 'Naka-on ang naka-schedule na scan');
+                text(sec, 'scanTimes', 'Oras ng scan, ' + bot.scanZone + ' (24-hour, pinaghihiwalay ng kuwit, :00 :15 :30 :45, hanggang 4)', 0, 60, '09:00, 17:00');
+                text(sec, 'scanJob', 'Task: ano ang hahanapin at mga patakaran', 10, 6000);
+            }
+            if (bot.has.comments) {
+                const sec = section('💬 Comment at message replies (Dex & Zara)');
+                check(sec, 'fbComments', 'Sumagot sa FB Page comments');
+                check(sec, 'fbMessenger', 'Sumagot sa Messenger');
+                check(sec, 'igComments', 'Sumagot sa Instagram comments');
+                text(sec, 'replyNote', 'Dagdag na utos sa pagsagot (tono, paalala). Sinusunod pa rin ang mga patakaran sa legal at spam.', 4, 800, 'Hal. Laging magpasalamat muna bago sumagot.');
+            }
+            if (bot.has.report) {
+                const sec = section('🗨️ Task report sa office (chika)');
+                check(sec, 'reportEnabled', 'Naka-on ang task report');
+                text(sec, 'reportJob', 'Task na iuulat niya', 5, 1500);
+            }
+            const chat = section('🤖 Chat sa mga bisita');
+            text(chat, 'chatNote', 'Dagdag na utos kapag kinakausap siya ng bisita', 3, 600, 'Hal. Maikli lang ang sagot, at banggitin ang Page kapag bagay.');
+
+            const msg = bossEl('span', 'cfg-msg');
+            const actions = bossEl('div', 'cfg-actions');
+            const save = bossEl('button', 'adm-btn', '💾 I-save');
+            const reset = bossEl('button', 'cfg-reset', '↩️ Ibalik sa default');
+            save.type = reset.type = 'button';
+            const send = async (action) => {
+                if (!adminPin()) { msg.textContent = '🔑 Ilagay muna ang Admin PIN.'; return; }
+                save.disabled = reset.disabled = true;
+                msg.textContent = '⏳ Sine-save...';
+                try {
+                    const config = {};
+                    Object.entries(fields).forEach(([k, get]) => { config[k] = get(); });
+                    const d = await adminConfigCall({ action, botId: bot.id, ...(action === 'save' ? { config } : {}) });
+                    if (!d.ok) { msg.textContent = '⚠️ ' + (d.error || 'Hindi na-save.'); return; }
+                    const fresh = adminCfgEditor(d.bot);
+                    fresh.querySelector('.cfg-msg').textContent = action === 'save' ? '✅ Na-save.' : '✅ Naibalik sa default.';
+                    fresh.hidden = box.hidden;
+                    box.replaceWith(fresh);
+                } catch { msg.textContent = '⚠️ Hindi maabot ang server.'; }
+                finally { save.disabled = reset.disabled = false; }
+            };
+            save.onclick = () => send('save');
+            reset.onclick = () => { if (confirm('Ibalik sa default ang lahat ng settings ni ' + bot.name + '?')) send('reset'); };
+            actions.append(save, reset, msg);
+            box.appendChild(actions);
+            return box;
+        }
+
+        // Loads the list, or saves / adds / removes one bot, then redraws the list
+        async function adminBotsCall(extra) {
+            const meta = document.getElementById('adminRosterMeta');
+            if (!adminPin()) { meta.textContent = '🔑 Ilagay muna ang Admin PIN.'; return; }
+            meta.textContent = '⏳ Sandali...';
+            try {
+                const res = await fetch('/api/admin/bots', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: adminPin(), ...(extra || {}) }), cache: 'no-store'
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!d.ok) { meta.textContent = '⚠️ ' + (d.error || 'Hindi nagawa.'); return; }
+                const grid = document.getElementById('adminRoster');
+                const added = d.bots.filter(b => b.custom).map(b => adminBotCard(b));
+                if (d.bots.length < d.max) added.push(adminBotCard(null));
+                grid.replaceChildren(
+                    bossEl('div', 'adm-group', 'Mga dati nang bot'), ...d.bots.filter(b => !b.custom).map(b => adminBotCard(b)),
+                    bossEl('div', 'adm-group', 'Mga dagdag na bot'), ...added);
+                meta.textContent = (extra ? '✅ Na-save. ' : '') + d.bots.length + ' sa ' + d.max + ' bot. Kasama sa bilang ang naka-hide.';
+                applyRoster(d.bots);
+                adminCfgLoaded = false; // Bot Tasks shows the new names next time
+            } catch { meta.textContent = '⚠️ Hindi maabot ang server.'; }
+        }
+        const BOT_COLORS = ['#38bdf8', '#3b82f6', '#818cf8', '#8b5cf6', '#e879f9', '#f472b6', '#f43f5e', '#ef4444',
+            '#fb923c', '#f59e0b', '#facc15', '#a3e635', '#22c55e', '#34d399', '#2dd4bf', '#f8fafc'];
+        let botCardCount = 0;
+        // One bot's form; bot = null is the "add a bot" form
+        function adminBotCard(bot) {
+            const custom = !bot || bot.custom;
+            const card = bossEl('div', 'cfg-sec');
+            const title = bossEl('h4', '', bot ? bot.name + (bot.hidden ? ' • naka-hide' : '') : '➕ Magdagdag ng bot');
+            if (bot) {
+                const dot = bossEl('span', 'adm-dot');
+                dot.style.background = bot.color;
+                title.prepend(dot);
+            }
+            card.appendChild(title);
+            const input = (parent, label, value, props) => {
+                const el = document.createElement(props.rows ? 'textarea' : 'input');
+                Object.assign(el, props);
+                el.value = value;
+                const wrap = bossEl('label', '');
+                wrap.append(bossEl('div', 'cfg-label', label), el);
+                parent.appendChild(wrap);
+                return el;
+            };
+            const name = input(card, 'Pangalan', bot?.name || '', { className: 'cfg-field', maxLength: 20 });
+            let color = bot?.color || BOT_COLORS[0];
+            const colors = bossEl('div', 'bots-colors');
+            colors.setAttribute('role', 'radiogroup');
+            colors.setAttribute('aria-label', 'Kulay');
+            const group = 'botColor' + (botCardCount++);
+            // keep a color saved earlier that is not in the list
+            (BOT_COLORS.includes(color) ? BOT_COLORS : [color, ...BOT_COLORS]).forEach(value => {
+                const swatch = document.createElement('input');
+                swatch.type = 'radio';
+                swatch.name = group;
+                swatch.checked = value === color;
+                swatch.style.background = value;
+                swatch.title = value;
+                swatch.setAttribute('aria-label', 'Kulay ' + value);
+                swatch.onchange = () => { color = value; };
+                colors.appendChild(swatch);
+            });
+            card.append(bossEl('div', 'cfg-label', 'Kulay (pindutin, tapos I-save)'), colors);
+            let role, emoji, about;
+            if (custom) {
+                role = input(card, 'Trabaho / role', bot?.role || '', { className: 'cfg-field', maxLength: 60 });
+                emoji = input(card, 'Emoji', bot?.emoji || '🤖', { className: 'cfg-field', maxLength: 8 });
+                about = input(card, 'Paano siya sasagot sa chat', bot?.about || '', { className: 'cfg-field', rows: 3, maxLength: 600 });
+            }
+            const hideRow = bossEl('label', 'cfg-check');
+            const hidden = document.createElement('input');
+            hidden.type = 'checkbox';
+            hidden.checked = bot?.hidden === true;
+            hideRow.append(hidden, bossEl('span', '', '🙈 I-hide sa office'));
+            card.appendChild(hideRow);
+            const actions = bossEl('div', 'cfg-actions');
+            const save = bossEl('button', 'adm-btn', bot ? '💾 I-save' : '➕ Idagdag');
+            save.type = 'button';
+            save.onclick = () => adminBotsCall({
+                action: bot ? 'save' : 'add', botId: bot?.id,
+                bot: { name: name.value, color, hidden: hidden.checked, ...(custom ? { role: role.value, emoji: emoji.value, about: about.value } : {}) }
+            });
+            actions.appendChild(save);
+            if (bot?.custom) {
+                const remove = bossEl('button', 'cfg-reset', '🗑️ Tanggalin');
+                remove.type = 'button';
+                remove.onclick = () => { if (confirm('Tanggalin si ' + bot.name + '? Hindi na ito maibabalik.')) adminBotsCall({ action: 'remove', botId: bot.id }); };
+                actions.appendChild(remove);
+            }
+            card.appendChild(actions);
+            return card;
         }
 
         function initLiveMode() {
@@ -2720,6 +3662,8 @@
             safe(animationLoop);
             safe(loadChatMemory);
             safe(renderRosterPills);
+            loadRoster();
+            setInterval(loadRoster, 120000);
             safe(checkServerAiStatus);
             setTimeout(fetchMemoryChika, 4000);
             setInterval(fetchMemoryChika, 45000);

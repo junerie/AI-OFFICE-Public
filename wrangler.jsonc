@@ -4,14 +4,23 @@
   "compatibility_date": "2026-12-01",
   // Keep variables/secrets set in the Cloudflare dashboard on every deploy
   "keep_vars": true,
+  // Workers AI (Qwen): free fallback for Luna/Kael/Orin scans when Gemini
+  // search fails. Free plan: 10,000 neurons a day; QWEN_DAILY_SCAN_LIMIT caps use.
+  "ai": { "binding": "AI" },
   "kv_namespaces": [
     { "binding": "MEMORY", "id": "PALITAN_NG_KV_NAMESPACE_ID_MO" }
   ],
-  // Dex & Zara check new FB Page comments every 15 minutes.
-  // Luna & Zara scan trends into the team queue at 01:00 & 09:00 UTC
-  // (09:00 & 17:00 Philippine time). Scans stay off until TEAM_API_KEY is set.
+  // ONE cron runs everything (scheduledJob in src/worker.js):
+  //  - every 15 min: Dex & Zara check new FB Page comments
+  //  - 01:00 & 09:00 UTC (09:00 & 17:00 Philippine time): Luna scans
+  //  - 01:15 & 09:15 UTC (09:15 & 17:15 Philippine time): Kael scans
+  //  - Mon-Fri 09:00 & 16:30 America/New_York (DST-safe): Orin scans
+  // Do not add more crons: the Workers Free plan allows 5 cron triggers per
+  // ACCOUNT, shared with the account's other Workers. Above that, the deploy
+  // uploads the code but fails to update the schedule (code 10072), so new
+  // scan times are never registered. Scans stay off until TEAM_API_KEY is set.
   "triggers": {
-    "crons": ["*/15 * * * *", "0 1 * * *", "0 9 * * *"]
+    "crons": ["*/15 * * * *"]
   },
   "assets": {
     "directory": "./public",

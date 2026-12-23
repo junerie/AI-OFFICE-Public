@@ -4,20 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy — Agentic Office / Sir Junerie's AI Agent Office HQ</title>
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
 <style>
   body { margin: 0; background: #0f172a; color: #e2e8f0; font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
   h1 { font-size: 28px; line-height: 1.2; color: #f8fafc; }
   h2 { font-size: 20px; margin-top: 32px; color: #fda4af; }
   a { color: #7dd3fc; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f8fafc; font-weight: 700; }
+  .brand img { border-radius: 14px; }
   .muted { color: #94a3b8; font-size: 14px; }
   li { margin: 6px 0; }
 </style>
 </head>
 <body>
 <main>
+  <a class="brand" href="/"><img src="/icon.png" alt="AI Office app icon" width="64" height="64"><span>AI-Office</span></a>
   <h1>Privacy Policy</h1>
-  <p class="muted">Agentic Office (Facebook Page) at ang website na ai-office.junerie.workers.dev · Huling update: Disyembre 7, 2026</p>
+  <p class="muted">Agentic Office (Facebook Page) at ang website na ai-office.junerie.workers.dev · Huling update: Disyembre 17, 2026</p>
 
   <p>Ang Agentic Office ay isang Facebook Page at website ni Sir Junerie kung saan may mga AI bot (gaya nina Dex at Zara) na tumutulong sumagot sa mga comment at message. Ipinapaliwanag dito kung anong impormasyon ang ginagamit at paano.</p>
 
@@ -42,6 +47,17 @@
     <li>Bilang lang (ilang comment at message ang nasagot sa isang araw) ang ipinapakita sa website, hindi ang laman ng mga ito.</li>
   </ul>
 
+  <h2 id="tiktok">TikTok</h2>
+  <p>Kapag ikinonekta ni Sir Junerie ang sarili niyang TikTok account (gamit ang TikTok Login Kit), ang AI Office ay:</p>
+  <ul>
+    <li>Humihingi lang ng dalawang permission: <strong>user.info.basic</strong> (para malaman kung aling account ang naka-connect) at <strong>video.upload</strong> (para ma-upload ang video bilang draft).</li>
+    <li>Nag-a-upload lang ng mga video na ginawa ng AI Office para sa account ni Sir Junerie, bilang <strong>draft sa kanyang TikTok inbox</strong>. Hindi ito nagpo-post nang mag-isa: si Sir Junerie mismo ang nagre-review at pumipindot ng Post sa TikTok app.</li>
+    <li>Nagtatago lang ng TikTok access token, refresh token, at account ID (open_id), naka-encrypt sa Cloudflare storage, para magawa ang upload. Hindi ito ipinapakita sa website o ibinibigay sa iba.</li>
+    <li>Hindi nagbabasa ng followers, mensahe, comment, o video ng ibang tao sa TikTok, at walang data ng TikTok users na kinukuha o ibinebenta.</li>
+    <li>Puwedeng tanggalin ang access anumang oras sa TikTok app: <em>Settings and privacy → Security and permissions → Apps and services</em> (o katulad na menu). Kapag tinanggal, hindi na gagana ang naka-save na token, at binubura namin ito kapag hiniling.</li>
+  </ul>
+  <p class="muted"><strong>In English:</strong> When Sir Junerie connects his own TikTok account via TikTok Login Kit, Agentic Office requests only the <em>user.info.basic</em> and <em>video.upload</em> scopes. It uploads videos created by Agentic Office to his account as drafts in his TikTok inbox; he reviews and posts them himself in the TikTok app. It stores only the TikTok access token, refresh token and open_id, encrypted at rest in Cloudflare storage, solely to perform those uploads. It does not read, collect, sell or share any other TikTok user data. Access can be revoked at any time from the TikTok app's settings, and stored tokens are deleted on request.</p>
+
   <h2>Kausapin ang totoong tao</h2>
   <p>Sa Messenger, i-type ang <strong>"tao"</strong> o <strong>"admin"</strong> at titigil ang bot para si Sir Junerie na ang sumagot.</p>
 
@@ -52,6 +68,9 @@
     <li>Buburahin namin ang naka-save na usapan at anumang data na konektado sa iyong Messenger ID sa loob ng 7 araw, at sasabihan ka kapag tapos na.</li>
   </ol>
   <p>Puwede mo ring burahin ang sarili mong comment sa Facebook anumang oras.</p>
+
+  <h2>Terms of Service</h2>
+  <p>Basahin din ang <a href="/terms.html">Terms of Service</a>.</p>
 
   <h2>Mga pagbabago</h2>
   <p>Puwedeng baguhin ang policy na ito. Ang petsa sa itaas ang nagsasabi kung kailan ito huling na-update.</p>
